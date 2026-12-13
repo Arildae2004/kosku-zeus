@@ -1,0 +1,438 @@
+ZEUS WATER — WEBSITE DEPOT AIR MINUM ISI ULANG
+Website pemesanan & manajemen operasional depot
+=================================================
+
+TAMPILAN BARU (2026)
+--------------------
+- Tema gelap "midnight glacier" dengan aksen lime + cyan, dibuat lebih
+  modern dan relatable untuk pemilik UMKM muda.
+- Header mengambang (floating pill), animasi scroll reveal, marquee,
+  kartu kaca (glass card), grafik penjualan, dan tombol WhatsApp
+  mengambang.
+- Responsif penuh: HP, tablet, dan desktop.
+- Copywriting diperbarui: "Galon kosong? Tenang, tinggal tap."
+- Pembayaran online terhubung ke SUIPAY (QRIS, VA, e-wallet), dengan
+  mode demo otomatis kalau API key belum diisi.
+- Peta lacak pesanan: rute simulasi + kurir bergerak + tombol Google Maps.
+- Statistik pengunjung: counter lokal + slot Google Analytics.
+
+CARA MEMBUKA
+------------
+Mode 1 — DEMO CEPAT (tanpa pembayaran asli)
+  1. Buka folder ini.
+  2. Klik dua kali "index.html".
+  3. Semua fitur jalan, pembayaran online memakai simulasi.
+
+Mode 2 — LENGKAP + PEMBAYARAN SUIPAY ASLI (disarankan)
+  1. Pastikan Node.js terpasang (https://nodejs.org, pilih LTS).
+  2. Klik dua kali "MULAI SERVER.bat".
+  3. Browser terbuka otomatis di http://127.0.0.1:8080
+     (kalau tidak, buka manual alamat itu).
+  4. Isi API key SUIPAY dulu — lihat bagian "PEMBAYARAN SUIPAY" di bawah.
+
+Kenapa harus lewat server untuk pembayaran asli?
+  API key SUIPAY hanya boleh dipakai di sisi server. Server lokal
+  (server.mjs) menyimpan key dan meneruskan permintaan ke SUIPAY.
+  Key tidak pernah dikirim ke browser.
+
+AKSES
+-----
+- Pelanggan : klik "Pesan Sekarang"
+- Admin     : menu footer "Panel admin" → PIN awal 1234 (WAJIB diganti)
+- Kurir     : menu footer "Mode kurir"
+
+MODE PRODUKSI (PENTING)
+-----------------------
+- Secara default website TIDAK memuat pesanan contoh; database mulai kosong.
+- Panel admin → Pengaturan:
+  * "Isi data contoh" untuk presentasi/tugas (16 pesanan demo).
+  * "Kosongkan data" untuk menghapus semua pesanan dan mulai produksi.
+- Ganti PIN awal 1234 lewat Pengaturan sebelum website diserahkan.
+- Ganti nomor WhatsApp, jam buka, dan tarif ongkir sesuai usaha asli.
+
+PEMBAYARAN SUIPAY (ASLI)
+------------------------
+1. Buka https://suipay.space/dashboard/api-keys
+2. Login, lalu buat API key baru. Key hanya ditampilkan sekali —
+   langsung salin (formatnya "sui-api-key_...").
+3. Buka file "suipay.config.json" di folder ini dengan Notepad.
+4. Tempel key di field "apiKey". Contoh:
+
+   {
+     "apiKey": "sui-api-key_xxxxxxxxxxxxxxxx",
+     "webhookSecret": "",
+     "baseUrl": "https://api.suipay.space/api/merchant",
+     "publicBaseUrl": "",
+     "port": 8080,
+     "host": "127.0.0.1"
+   }
+
+5. Simpan file, lalu tutup dan jalankan ulang "MULAI SERVER.bat".
+6. Buka Panel admin → Pengaturan. Status gateway harus tertulis
+   "SUIPAY LIVE".
+7. Coba checkout: pilih QRIS / Transfer / E-wallet → halaman pembayaran
+   menampilkan QR resmi atau tombol ke halaman pembayaran SUIPAY.
+
+Yang terjadi setelah pembayaran:
+- QRIS  : SUIPAY mengirim "qris_content" → website membuat QR asli,
+          bisa discan semua m-banking/e-wallet.
+- VA    : website menampilkan tombol ke halaman pembayaran SUIPAY
+          (nomor virtual account muncul di sana).
+- E-wallet: sama seperti VA, diarahkan ke halaman SUIPAY.
+- Status dicek otomatis tiap 5 detik lewat endpoint query-order.
+  Begitu lunas, pesanan langsung ditandai LUNAS dan statusnya otomatis
+  naik ke "Diproses" (Sedang disiapkan) supaya pelanggan lihat progres.
+- Timer pembayaran 15 menit. Kalau habis, klik "Buat ulang pembayaran".
+
+BATAS MINIMUM
+- SUIPAY menetapkan minimum Rp10.000 per transaksi.
+- Kalau total pesanan di bawah Rp10.000 dan pelanggan memilih
+  QRIS/VA/E-wallet, checkout akan menolak dengan pesan yang jelas.
+  Solusi: tambah pesanan, atau pilih Tunai/COD.
+- COD tidak pernah dikenakan batas minimum.
+- Dengan harga Rp5.000 per galon, pembayaran online minimal 2 galon (Rp10.000).
+  Pembelian 1 galon tetap bisa memakai Tunai/COD.
+
+METODE YANG TERSEDIA DI AKUN ANDA
+- Metode pembayaran mengikuti pengaturan akun SUIPAY. Akun baru
+  biasanya hanya mengaktifkan QRIS; VA dan e-wallet harus diminta
+  aktif ke admin SUIPAY.
+- Kalau pelanggan memilih VA/e-wallet yang belum aktif, halaman
+  pembayaran menampilkan pesan dari SUIPAY + tombol "Ganti ke QRIS",
+  jadi pesanan tidak macet.
+- QRIS adalah metode paling aman untuk mulai jualan: satu QR bisa
+  discan semua m-banking dan e-wallet.
+
+WEBHOOK (OPSIONAL, UNTUK NOTIFIKASI REAL-TIME)
+-----------------------------------------------
+- Webhook membuat status lunas ter-update seketika, tanpa menunggu
+  pengecekan 5 detik.
+- Di dashboard SUIPAY, buat Webhook Signing Secret
+  (formatnya "sui-webhook-key_..."), lalu tempel di
+  "webhookSecret" pada suipay.config.json.
+- Webhook otomatis diarahkan ke:
+      <publicBaseUrl>/api/suipay/webhook
+- Kalau website masih di localhost, server SUIPAY tidak bisa menjangkau
+  komputer kamu. Pembayaran tetap terdeteksi lewat pengecekan status.
+- Untuk webhook real-time, onlinekan website (domain/hosting) atau pakai
+  tunnel seperti Cloudflare Tunnel / ngrok, lalu isi "publicBaseUrl"
+  dengan alamat publik tersebut, contoh:
+      "publicBaseUrl": "https://zeuswater.example.com"
+- Server memverifikasi tanda tangan SHA-256 webhook memakai
+  webhookSecret. Webhook dengan signature salah ditolak (HTTP 401).
+
+MODES
+-----
+- Tanpa API key            → MODE DEMO (tombol "Saya sudah bayar").
+- Dengan API key valid     → LIVE, memanggil API SUIPAY sungguhan.
+- SUIPAY_MOCK=1 (khusus uji) → mock lokal, tidak memanggil internet.
+- File index.html (file://) → data di browser, tanpa database server.
+
+HALAMAN & FITUR
+---------------
+1. Beranda
+   - Hero + kartu pelacakan live (animasi).
+   - Marquee keunggulan.
+   - Bento grid: filtrasi 6 tahap, antar hari ini, pembayaran, statistik.
+   - Produk unggulan, cara pesan 3 langkah, paket langganan, testimoni,
+     FAQ, dan CTA WhatsApp.
+
+2. Produk & harga
+   - Isi ulang galon 19 L, galon baru, isi ulang botol 5 L, tutup & segel.
+   - Tambah ke keranjang.
+
+3. Pesan (checkout)
+   - Keranjang + atur jumlah.
+   - Data penerima dan alamat.
+   - Metode antar / ambil di depot.
+   - Tanggal + slot jam antar.
+   - Pembayaran: Tunai/COD, QRIS, Transfer Virtual Account, atau E-wallet.
+   - Kode promo: ZEUS5 (potongan Rp5.000, min. Rp30.000)
+                 HEMAT10 (diskon 10%, maks. Rp10.000, min. Rp50.000)
+   - Ongkir berbasis zona (mirip marketplace):
+       Zona A 0–1 km Rp2.000 · Zona B 1–3 km Rp4.000 · Zona C 3–5 km Rp7.000
+     Gratis ongkir mulai Rp60.000. Tarif tiap zona bisa diubah di Pengaturan.
+
+4. Pembayaran online (SUIPAY)
+   - Muncul otomatis setelah checkout kalau pilih QRIS / Transfer / E-wallet.
+   - Kalau gateway LIVE:
+       QRIS  → QR asli dari SUIPAY + panduan scan.
+       VA    → pilih bank (BCA/BRI/Mandiri/BNI/BSI/Permata/CIMB/
+               Danamon/OCBC/Hana), lalu buka halaman pembayaran SUIPAY.
+       E-wallet → pilih DANA/GoPay/OVO/ShopeePay/LinkAja.
+       Status dicek otomatis tiap 5 detik + tombol "Cek status".
+   - Kalau gateway DEMO (belum ada API key):
+       QRIS demo, nomor VA/e-wallet demo + tombol "Salin".
+       Tombol "Saya sudah bayar" mensimulasikan callback gateway.
+   - Countdown 15 menit. Tunai/COD tidak lewat halaman ini.
+
+5. Halaman sukses
+   - Kode pesanan (contoh: ZW-261114-017).
+   - Status pembayaran (Lunas / Bayar saat antar / Belum dibayar).
+   - Metode bayar + nomor referensi SUIPAY.
+   - Tombol kirim rincian ke WhatsApp depot.
+   - Tombol lacak pesanan.
+
+6. Lacak pesanan
+   - Cari pakai kode pesanan atau nomor WhatsApp.
+   - Status: Baru → Diproses → Diantar → Selesai.
+   - Peta simulasi rute: titik depot, tujuan, dan ikon kurir yang bergerak
+     saat status "Diantar" (estimasi + sisa jarak ikut berubah).
+   - Tombol "Google Maps" membuka rute asli depot → alamat penerima.
+   - Kartu bantuan jika belum tahu kode pesanan.
+
+7. Akun saya
+   - Cari riwayat berdasarkan nomor WhatsApp.
+   - Tombol "Pesan lagi" untuk mengulang pesanan.
+
+8. Panel admin (PIN awal 1234 — wajib diganti)
+   - Ringkasan: pesanan hari ini, galon terjual, omzet, belum dibayar,
+     grafik omzet 7 hari, daftar "butuh perhatian".
+   - Pengunjung website: pengunjung hari ini, total kunjungan, halaman
+     dilihat, halaman paling sering dibuka, dan grafik 7 hari.
+   - Pesanan: tombol "+ Buat pesanan" untuk mencatat transaksi datang
+     langsung / telepon / WhatsApp, cari/filter, detail, ubah status,
+     tandai lunas, info metode bayar + nomor referensi.
+   - Pengiriman: pesanan per slot jam + penugasan kurir dari daftar kurir
+     yang bisa Anda kelola sendiri (lihat Pengaturan).
+   - Stok: galon siap jual, galon kosong, tutup/segel, botol — dengan
+     batas minimum dan tombol tambah/kurangi.
+   - Pelanggan: total belanja, galon, terakhir pesan, status aktif/pasif,
+     tombol "Ingatkan" (WhatsApp).
+   - Laporan: rekap 7 hari (pesanan, galon, omzet, estimasi laba kotor)
+     + tombol "Unduh CSV" untuk dibuka di Excel.
+   - Pengaturan: tarif ongkir per zona, batas gratis ongkir, nomor WhatsApp,
+     PIN, jam buka/tutup, alamat depot (titik awal peta), Google Analytics ID,
+     status gateway SUIPAY, serta tombol "Isi data contoh" / "Kosongkan data".
+   - Daftar kurir: tambah/hapus nama kurir di Pengaturan. Nama yang dihapus
+     tidak muncul lagi di pilihan, tetapi pesanan lama yang sudah ditugaskan
+     tetap menyimpan nama kurir tersebut.
+
+9. Mode kurir
+   - Daftar antar hari ini, tombol telepon/WhatsApp, ubah status.
+
+PENGHITUNG PENGUNJUNG
+---------------------
+- Counter lokal: setiap halaman yang dibuka dicatat di browser
+  (localStorage "zeus_water_visits_v1"). Angka tampil di Panel admin →
+  Ringkasan → "Pengunjung website".
+- Google Analytics asli: buka Panel admin → Pengaturan, isi
+  "Google Analytics ID" (contoh G-ABC123XYZ). Saat online, script GA
+  otomatis dimuat dan data masuk ke akun Google Analytics kamu.
+- Tanpa ID GA, counter lokal tetap jalan dan tidak mengirim data ke mana pun.
+- Catatan: counter lokal menghitung per browser/perangkat, jadi cocok untuk
+  demo. Data pengunjung asli dari semua perangkat ada di Google Analytics.
+
+DATABASE (PENYIMPANAN DATA)
+---------------------------
+- Saat dibuka lewat "MULAI SERVER.bat", pesanan, stok, pengaturan, dan
+  nomor urut pesanan disimpan di database SQLite bernama zeuswater.db
+  (dibuat otomatis di folder ini).
+- Semua perangkat yang membuka alamat server yang sama melihat data yang
+  sama. Pesanan dari HP pelanggan muncul di panel admin laptop.
+- Perubahan dari admin (mis. Baru → Diproses) ikut terlihat di halaman
+  Lacak pelanggan dalam ±6 detik (sinkronisasi otomatis).
+- Kode pesanan dibuat oleh server supaya tidak bentrok walau ada dua
+  pesanan bersamaan.
+- Kalau dibuka dengan klik dua kali index.html (mode file), website
+  memakai localStorage browser sebagai cadangan.
+- Statistik pengunjung tetap disimpan di browser (localStorage) dan
+  opsional dikirim ke Google Analytics.
+- Backup: tutup server (Ctrl+C), lalu salin file zeuswater.db ke tempat
+  aman. Jangan mengedit file itu dengan Notepad.
+- Kosongkan data: Panel admin → Pengaturan → "Kosongkan data".
+
+DATA DEMO
+---------
+- Data contoh TIDAK dimuat otomatis. Database baru mulai kosong.
+- Untuk presentasi: Panel admin → Pengaturan → "Isi data contoh"
+  (16 pesanan contoh dalam 7 hari terakhir + 2 pelanggan pasif).
+- Untuk mulai produksi: tekan "Kosongkan data".
+- Statistik pengunjung disimpan terpisah ("zeus_water_visits_v1") supaya
+  tidak hilang saat data direset.
+
+DATA USAHA (SESUAI IDENTIFIKASI UMKM)
+---------------------------------------
+- Nama usaha     : Zeus Water
+- Pemilik        : Kae atus
+- Harga isi ulang: Rp5.000 per galon 19 L (1 galon 5k)
+- Target pasar   : Mahasiswa, warga, dan anak kos
+- Alamat depot   : Jl. Sam Ratulangi, Kelurahan Paupire, Kecamatan Ende Tengah,
+                   Kabupaten Ende, Nusa Tenggara Timur
+
+CARA MENGUBAH DATA USAHA
+------------------------
+Semua pengaturan bisnis ada di dalam file assets/app.js pada bagian
+"seedState()", atau lebih mudah lewat Panel admin → Pengaturan:
+- Nomor WhatsApp depot (format 62..., saat ini 6282341379780)
+- Ongkir dan batas gratis ongkir
+- PIN admin
+- Alamat depot (titik awal rute + link Google Maps)
+- Google Analytics ID (opsional, untuk data pengunjung asli)
+- Ongkir per zona dan batas gratis ongkir: Panel admin → Pengaturan
+- Nama produk, harga, dan modal: ubah array "products" di assets/app.js.
+- API key & webhook SUIPAY: file suipay.config.json (JANGAN di app.js).
+
+KEAMANAN
+--------
+- PIN admin diverifikasi di SERVER, bukan di browser. PIN disimpan sebagai
+  hash SHA-256 di database (tabel meta) dan tidak pernah dikirim ke browser.
+- Setelah login, server memberi cookie sesi HttpOnly yang berlaku 30 menit.
+  Browser tidak bisa membaca cookie itu lewat JavaScript.
+- Percobaan login dibatasi 5 kali per 10 menit per alamat IP.
+- Sesi admin disimpan di memori server. Kalau server dijalankan ulang, admin
+  perlu login lagi (data dan PIN tidak hilang).
+- Menulis atau menghapus seluruh data (/api/state) hanya bisa dilakukan
+  admin yang sudah login. Orang lain tidak bisa menghapus database.
+- Pesanan pelanggan masuk lewat endpoint terpisah (/api/orders). Server
+  menghitung ulang harga, ongkir, dan diskon, jadi total tidak bisa diubah
+  dari browser. Dibatasi 20 pesanan per 10 menit per IP.
+- Data publik tidak menampilkan PIN, harga pokok (modal), maupun isi
+  kolom laba.
+- Tetap ganti PIN awal 1234 sebelum website dipakai.
+- Jangan pernah menempel API key SUIPAY ke index.html atau assets/app.js.
+  Key hanya boleh ada di suipay.config.json atau environment variable.
+- File suipay.config.json tidak bisa diakses lewat browser (server
+  memblokirnya).
+- Jangan bagikan file suipay.config.json. Kalau key bocor, hapus key di
+  dashboard SUIPAY lalu buat yang baru.
+- Yang BELUM ada: login pelanggan/OTP, jadi riwayat pesanan masih bisa
+  dicari dengan nomor WhatsApp. Untuk produksi serius, tambahkan verifikasi
+  OTP WhatsApp.
+- Untuk online, wajib HTTPS, karena cookie sesi admin memakai atribut Secure
+  saat diakses lewat HTTPS.
+- Database SQLite hanya berjalan di server (MULAI SERVER.bat). Untuk online,
+  gunakan hosting Node.js + domain + HTTPS.
+
+HOSTING ONLINE (RAILWAY)
+------------------------
+Website sudah online dan bisa dibuka dari HP pelanggan:
+
+  Alamat  : https://zeus-water-production.up.railway.app
+  Panel   : https://zeus-water-production.up.railway.app/#/admin
+  Kurir   : https://zeus-water-production.up.railway.app/#/kurir
+
+Data disimpan di volume Railway yang menempel di folder /data
+(file /data/zeuswater.db), jadi data TIDAK hilang saat aplikasi
+di-deploy ulang atau restart.
+
+Pengaturan di Railway yang sudah dipasang:
+  ZEUSWATER_DB         = /data/zeuswater.db
+  SUIPAY_API_KEY       = (kunci rahasia, diisi sebagai variable)
+  SUIPAY_WEBHOOK_SECRET= (kunci rahasia webhook, sudah diisi)
+  PUBLIC_BASE_URL      = https://zeus-water-production.up.railway.app
+
+Cara memperbarui website setelah ada perubahan file:
+  1. Buka folder "Zeus Water - Website" di terminal.
+  2. railway up --detach
+  3. Tunggu 1-2 menit, lalu cek /api/health harus "mode":"live".
+
+Perintah berguna (jalankan di folder yang sama):
+  railway logs            melihat log server
+  railway variables       melihat daftar variable
+  railway status          status deployment
+  railway redeploy --yes  restart aplikasi
+
+Catatan penting:
+  - File suipay.config.json TIDAK ikut terunggah (diblokir .railwayignore).
+    Kunci SUIPAY hanya ada di variable Railway.
+  - Jangan pernah menaruh kunci/rahasia di dalam file yang diunggah.
+  - SUIPAY_WEBHOOK_SECRET sudah diisi, jadi notifikasi pembayaran yang
+    tanda tangannya tidak cocok akan DITOLAK (401). Kalau suatu saat perlu
+    mengganti kunci webhook: buat kunci baru di dashboard SUIPAY, lalu
+      railway variables --set "SUIPAY_WEBHOOK_SECRET=kunci-baru"
+  - Untuk backup database, buka volume Railway lalu unduh
+    /data/zeuswater.db secara berkala.
+
+SEBELUM DISERAHKAN KE PEMILIK
+-----------------------------
+1. Panel admin → Pengaturan: ganti PIN awal 1234.
+2. Nomor WhatsApp sudah diisi 6282341379780 — cocokkan lagi dengan nomor
+   pemilik.
+3. Sesuaikan jam buka/tutup dan tarif ongkir tiap zona.
+4. Tekan "Kosongkan data" agar tidak ada pesanan contoh.
+5. Pastikan stok awal (galon siap, galon kosong, tutup, botol) sesuai.
+6. Buka https://zeus-water-production.up.railway.app dari HP untuk memastikan
+   website sudah online (panel admin di /#/admin).
+7. Webhook secret SUIPAY sudah terpasang; tes 1 transaksi QRIS dari HP.
+8. Backup file zeuswater.db secara berkala (volume /data).
+
+TROUBLESHOOTING
+---------------
+- "Mode demo" terus padahal sudah isi key:
+  * Pastikan server dijalankan ulang setelah mengedit config.
+  * Pastikan key diawali "sui-api-key_" dan tidak ada spasi.
+  * Buka http://127.0.0.1:8080/api/suipay/config — harus "mode":"live".
+- Muncul error "Minimum pembayaran online Rp10.000":
+  * Tambah pesanan sampai total minimal Rp10.000, atau pilih Tunai/COD.
+- Muncul "Metode Virtual Account / e-wallet belum diaktifkan":
+  * Itu pengaturan akun SUIPAY, bukan bug website. Minta admin SUIPAY
+    mengaktifkan metode tersebut, atau pakai QRIS (sudah aktif).
+  * Website otomatis menampilkan tombol "Ganti ke QRIS" pada pesanan
+    yang gagal dibuat supaya pelanggan tetap bisa bayar.
+- QRIS tidak muncul:
+  * Cek koneksi internet dan saldo/akun SUIPAY aktif.
+  * Buka Panel admin → Pengaturan untuk melihat status gateway.
+- Pembayaran sudah dilakukan tapi status belum lunas:
+  * Tunggu ±5 detik (pengecekan otomatis) atau klik "Cek status".
+  * Kalau masih pending, cek transaksi di dashboard SUIPAY.
+- Port 8080 sudah dipakai:
+  * Ubah "port" di suipay.config.json (misal 8081), jalankan ulang server.
+- Webhook tidak masuk:
+  * localhost tidak bisa diakses dari internet. Pakai domain/tunnel dan
+    isi "publicBaseUrl".
+- Data hilang setelah tutup browser:
+  * Gunakan server (MULAI SERVER.bat) agar localStorage stabil, dan
+    jangan hapus data situs di browser.
+
+CATATAN TEKNIS
+--------------
+- Frontend: HTML + CSS + JavaScript murni, tanpa framework/CDN.
+- Server: Node.js murni (server.mjs), tanpa dependency npm.
+- QR asli dibuat dengan library qrcode-generator (MIT) yang disimpan
+  lokal di assets/vendor/qrcode.js — tetap bisa offline.
+- Ikon memakai SVG inline; tidak ada gambar eksternal.
+- Peta rute adalah simulasi SVG lokal (tanpa API key). Tombol "Google Maps"
+  memakai link resmi Google Maps, butuh internet.
+- Animasi otomatis nonaktif jika pengguna mengaktifkan "kurangi gerakan"
+  (prefers-reduced-motion).
+- Pembayaran memakai SUIPAY Merchant API:
+    POST /payin, POST /query-order, GET /balance, webhook bertanda tangan.
+  API key hanya dipakai server (header X-Api-Key).
+- Notifikasi WhatsApp memakai tautan wa.me (belum otomatis lewat server).
+- Google Analytics hanya dimuat jika ID diisi di Pengaturan dan ada internet.
+- Untuk produksi: hosting Node.js + HTTPS, database, login pelanggan,
+  dan WhatsApp gateway.
+
+STRUKTUR FILE
+-------------
+index.html                  Halaman utama (single-page app)
+assets/style.css            Tampilan (tema gelap, responsive, animasi)
+assets/app.js               Logika aplikasi + seed data
+assets/vendor/qrcode.js     Pembuat QR asli (MIT, lokal)
+server.mjs                  Server lokal + proxy SUIPAY (API key aman)
+suipay.config.json          Tempat API key & webhook secret (rahasia)
+suipay.config.example.json  Contoh format config
+MULAI SERVER.bat            Jalankan server dengan klik dua kali
+BACA INI - Panduan.txt      Panduan ini
+
+ENDPOINT SERVER (untuk pengembang)
+----------------------------------
+GET  /api/suipay/config          Status mode, minimum, metode
+POST /api/suipay/payin           Buat transaksi (proxy ke SUIPAY)
+POST /api/suipay/query           Cek status transaksi
+GET  /api/suipay/status?orderId= Cek status via GET
+POST /api/suipay/webhook         Callback SUIPAY (verifikasi signature)
+GET  /api/suipay/balance         Saldo akun SUIPAY
+GET  /api/health                 Health check server
+
+Endpoint data & admin:
+GET    /api/state                Ambil data (publik: tanpa PIN & modal)
+PUT    /api/state                Simpan data (wajib login admin)
+DELETE /api/state                Kosongkan data (wajib login admin)
+POST   /api/orders               Pesanan online dari pelanggan (publik)
+POST   /api/order-code           Ambil nomor pesanan berikutnya (publik)
+POST   /api/admin/login          Masuk admin dengan PIN → cookie sesi
+POST   /api/admin/logout         Keluar admin
+GET    /api/admin/session        Cek status sesi admin
+POST   /api/admin/pin            Ganti PIN admin (wajib login)

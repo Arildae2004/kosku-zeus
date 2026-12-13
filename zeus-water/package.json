@@ -1,0 +1,14 @@
+{
+  "name": "zeus-water",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zeus Water - depot air minum isi ulang, Ende Tengah, NTT",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

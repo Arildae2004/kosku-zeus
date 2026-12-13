@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="360" viewBox="0 0 220 360" fill="none" role="img" aria-label="Galon 19 liter terbalik, nyaris kosong">
+  <defs>
+    <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8f6ff"/>
+      <stop offset=".35" stop-color="#3fd7f3"/>
+      <stop offset="1" stop-color="#0a6d8c"/>
+    </linearGradient>
+    <linearGradient id="gs" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".24"/>
+      <stop offset=".35" stop-color="#7dd3fc" stop-opacity=".06"/>
+      <stop offset=".75" stop-color="#ffffff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#a5f3fc" stop-opacity=".24"/>
+    </linearGradient>
+    <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfdbfe"/>
+      <stop offset=".5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+    <radialGradient id="gg" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".5"/>
+      <stop offset=".55" stop-color="#22d3ee" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gl" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#c6f94e" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#c6f94e" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="gclip">
+      <path d="M55 26 L165 26 Q185 26 185 46 L185 190 C185 228 162 248 128 256 L128 286 L92 286 L92 256 C58 248 35 228 35 190 L35 46 Q35 26 55 26 Z"/>
+    </clipPath>
+    <filter id="gblur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="gblur2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+
+  <style>
+    .galon-float{transform-box:fill-box;transform-origin:center;animation:galonFloat 6.5s ease-in-out infinite}
+    @keyframes galonFloat{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+    .droplet{transform-box:fill-box;transform-origin:center;animation:drip 2.8s ease-in infinite}
+    .droplet.d2{animation-delay:1s}
+    .droplet.d3{animation-delay:2s}
+    @keyframes drip{0%{transform:translateY(-4px) scale(.7);opacity:0}18%{opacity:1}75%{opacity:1}100%{transform:translateY(26px) scale(1);opacity:0}}
+    .bubble{transform-box:fill-box;transform-origin:center;animation:rise 4.4s linear infinite}
+    .bubble.b2{animation-delay:1.5s}
+    .bubble.b3{animation-delay:2.8s}
+    .bubble.b4{animation-delay:3.6s}
+    @keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.85}100%{transform:translateY(-58px);opacity:0}}
+    .shine{animation:shine 5.5s ease-in-out infinite}
+    @keyframes shine{0%,100%{opacity:.16}50%{opacity:.38}}
+    @media (prefers-reduced-motion:reduce){.galon-float,.droplet,.bubble,.shine{animation:none}}
+  </style>
+
+  <ellipse cx="110" cy="180" rx="116" ry="152" fill="url(#gg)"/>
+  <ellipse cx="168" cy="292" rx="50" ry="36" fill="url(#gl)" opacity=".5"/>
+  <ellipse cx="110" cy="332" rx="64" ry="9" fill="#000000" opacity=".5" filter="url(#gblur)"/>
+
+  <g class="galon-float">
+    <path d="M55 26 L165 26 Q185 26 185 46 L185 190 C185 228 162 248 128 256 L128 286 L92 286 L92 256 C58 248 35 228 35 190 L35 46 Q35 26 55 26 Z"
+          fill="url(#gs)" stroke="#a5f3fc" stroke-opacity=".6" stroke-width="1.8"/>
+
+    <g clip-path="url(#gclip)">
+      <path d="M25 210 C55 200 75 220 110 210 C145 200 165 220 195 210 L195 300 L25 300 Z" fill="url(#gw)" opacity=".94"/>
+      <path d="M25 210 C55 200 75 220 110 210 C145 200 165 220 195 210" fill="none" stroke="#e6fbff" stroke-opacity=".9" stroke-width="2.2"/>
+      <g stroke="#ffffff" stroke-opacity=".15" stroke-width="2.4" fill="none">
+        <path d="M35 72 Q110 86 185 72"/>
+        <path d="M35 102 Q110 116 185 102"/>
+        <path d="M35 132 Q110 146 185 132"/>
+        <path d="M35 162 Q110 176 185 162"/>
+      </g>
+      <g fill="#e8fcff">
+        <circle class="bubble" cx="98" cy="268" r="3.4"/>
+        <circle class="bubble b2" cx="124" cy="278" r="2.5"/>
+        <circle class="bubble b3" cx="110" cy="256" r="2.1"/>
+        <circle class="bubble b4" cx="134" cy="272" r="2.9"/>
+      </g>
+      <g transform="rotate(180 110 113)">
+        <rect x="40" y="78" width="140" height="70" rx="10" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".32" stroke-width="1.2"/>
+        <path d="M110 96 c7 8 10.5 12.6 10.5 18.6 a10.5 10.5 0 1 1 -21 0 c0-6 3.5-10.6 10.5-18.6z" fill="#e8fcff" opacity=".92"/>
+        <text x="110" y="140" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#eaf6ff" letter-spacing="1.2">19 L</text>
+      </g>
+    </g>
+
+    <path class="shine" d="M50 40 C43 100 43 162 52 208" stroke="#ffffff" stroke-opacity=".55" stroke-width="9" stroke-linecap="round" filter="url(#gblur2)"/>
+    <path d="M179 44 C186 102 186 162 177 204" stroke="#67e8f9" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M62 31 L158 31" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+
+    <rect x="88" y="284" width="44" height="10" rx="3" fill="#1e40af"/>
+    <rect x="92" y="292" width="36" height="26" rx="6" fill="url(#gc)"/>
+    <g stroke="#dbeafe" stroke-opacity=".6" stroke-width="1.5">
+      <path d="M99 295 V315"/><path d="M106 295 V315"/><path d="M113 295 V315"/><path d="M120 295 V315"/>
+    </g>
+    <rect x="92" y="292" width="36" height="26" rx="6" fill="none" stroke="#bfdbfe" stroke-opacity=".55"/>
+  </g>
+
+  <g fill="#a5f3fc">
+    <path class="droplet" d="M110 322 c3.6 4.7 5.3 7.4 5.3 10.2 a5.3 5.3 0 1 1 -10.6 0 c0-2.8 1.7-5.5 5.3-10.2z"/>
+    <path class="droplet d2" d="M94 320 c2.7 3.6 4 5.8 4 8 a4 4 0 1 1 -8 0 c0-2.2 1.3-4.4 4-8z"/>
+    <path class="droplet d3" d="M127 321 c2.7 3.6 4 5.8 4 8 a4 4 0 1 1 -8 0 c0-2.2 1.3-4.4 4-8z"/>
+  </g>
+</svg>

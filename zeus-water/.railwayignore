@@ -1,0 +1,10 @@
+# Jangan pernah ikut terunggah ke hosting
+suipay.config.json
+zeuswater.db
+zeuswater.db-shm
+zeuswater.db-wal
+node_modules
+npm-debug.log
+*.log
+.DS_Store
+Thumbs.db

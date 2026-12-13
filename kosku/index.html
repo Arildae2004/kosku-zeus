@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kosku — Cari kos &amp; hunian di Ende</title>
+<meta name="description" content="Kosku membantu mahasiswa dan pekerja di Ende menemukan kos dengan foto asli, harga jelas, dan pemilik terverifikasi.">
+<meta name="theme-color" content="#fbf9f6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e2571c'/><path d='M18 31 32 19l14 12v15H18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --ink:#181410; --ink2:#3b342c; --mut:#7b7166;
+  --bg:#fbf9f6; --card:#fff; --line:#e8e1d8; --line2:#d7cec2;
+  --pri:#e2571c; --pri-d:#c24612; --pri-l:#fdf1e9;
+  --ok:#2e7d4f; --warn:#b45309; --bad:#b42318;
+  --dark:#171310;
+  --rad:14px;
+  --sh:0 1px 2px rgba(24,20,16,.05);
+  --sh2:0 14px 34px rgba(24,20,16,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+::selection{background:#fbd9c7;color:var(--ink)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+.container{max-width:1140px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:26px;height:66px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;color:var(--ink);letter-spacing:-.04em}
+.logo .mark{background:var(--pri);color:#fff;border-radius:9px;width:30px;height:30px;display:grid;place-items:center}
+.logo .mark svg{width:17px;height:17px}
+.nav-links{display:flex;gap:22px}
+.nav-links a{padding:4px 0;font-size:13.5px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.active{color:var(--ink);border-bottom-color:var(--ink)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.pill{background:#f5f0e9;color:var(--ink2);font-weight:600;font-size:12.5px;padding:6px 11px;border-radius:999px;display:flex;gap:5px;align-items:center}
+.pill svg{width:13px;height:13px;color:var(--pri)}
+.avatar{width:34px;height:34px;border-radius:50%;background:#f0e9e0;color:var(--ink2);display:grid;place-items:center;font-weight:700;font-size:12.5px;border:1px solid var(--line)}
+.avatar.lg{width:44px;height:44px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:11px 18px;border-radius:10px;transition:.16s;white-space:nowrap}
+.btn:hover{background:#000}
+.btn.acc{background:var(--pri);color:#fff}
+.btn.acc:hover{background:var(--pri-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2)}
+.btn.ghost:hover{border-color:var(--ink);background:#fff}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:8px}
+.btn.big{padding:13px 22px;font-size:14.5px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:#f4efe8;color:#6d6357;letter-spacing:0;white-space:nowrap}
+.b-ver{background:#ecf5ef;color:var(--ok)}
+.b-acc{background:#fdf3e3;color:#9a5b06}
+.b-mut{background:#f4efe8;color:#6d6357}
+.b-red{background:#fceceb;color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--sh)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line2);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;color:var(--ink2);transition:.15s}
+.chip:hover{border-color:var(--ink2)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.sec{padding:58px 0}
+.sec.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-t{font-size:27px;font-weight:800;letter-spacing:-.028em;line-height:1.2}
+.sec-s{color:var(--mut);font-size:14.5px;margin-top:7px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.link-more{font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--ink);border-bottom:1px solid var(--line2);padding-bottom:2px}
+.link-more:hover{border-color:var(--ink)}
+.link-more svg{width:14px;height:14px}
+h1{font-size:34px;line-height:1.2}
+h2{font-size:26px;font-weight:800}
+h3{font-size:18px;font-weight:700;letter-spacing:-.015em}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.sp{margin-left:auto}
+.promo-strip{background:var(--dark);color:#ddd5c9;font-size:12.5px;text-align:center;padding:9px 16px}
+.promo-strip b{color:#fff;font-weight:600}
+/* hero */
+.hero{padding:52px 0 56px}
+.hero-grid{display:grid;grid-template-columns:1.03fr .97fr;gap:54px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--mut);background:#fff;border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pri)}
+.hero h1{font-size:46px;line-height:1.07;letter-spacing:-.035em;margin:18px 0 0;font-weight:800}
+.hero h1 .hl{color:var(--pri)}
+.hero p{max-width:480px;color:#5f564b;margin:16px 0 24px;font-size:15.5px;line-height:1.65}
+.searchbox{background:#fff;border:1px solid var(--line2);border-radius:12px;padding:6px;display:flex;align-items:center;gap:2px;max-width:520px;box-shadow:0 8px 26px rgba(24,20,16,.06);transition:.15s}
+.searchbox:focus-within{border-color:var(--ink2);box-shadow:0 8px 26px rgba(24,20,16,.1)}
+.searchbox .si{padding:0 4px 0 10px;color:var(--mut);display:grid;place-items:center}
+.searchbox .si svg{width:17px;height:17px}
+.searchbox input{flex:1;border:0;outline:0;padding:11px 8px;font-size:14px;background:transparent;min-width:0}
+.searchbox .btn{border-radius:8px}
+.popular{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:13px;font-size:12.5px;color:var(--mut)}
+.pop-chip{font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:#5f564b;padding:4px 10px;border-radius:999px}
+.pop-chip:hover{border-color:var(--ink2);color:var(--ink)}
+.stat-row{display:flex;gap:34px;margin-top:32px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.stat-row b{font-size:20px;font-weight:800;display:block;letter-spacing:-.02em}
+.stat-row span{color:var(--mut);font-size:12.5px}
+.hero-media{position:relative}
+.hero-photo{width:100%;height:448px;object-fit:cover;border-radius:18px;background:#efe9e1}
+.hero-card{position:absolute;left:-16px;bottom:20px;display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;box-shadow:var(--sh2);align-items:center;min-width:246px}
+.hero-card img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+.hero-card b{display:block;font-size:13px;line-height:1.3}
+.hero-card span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.hero-card .ok{color:var(--ok);font-size:11.5px;font-weight:600;margin-top:1px}
+.hero-badge{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.94);backdrop-filter:blur(4px);border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:5px;color:var(--ink)}
+.hero-badge svg{width:14px;height:14px;color:var(--ok)}
+/* trust */
+.trust{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.trust-in{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.trust-item{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.trust-item svg{width:17px;height:17px;color:var(--pri);flex:none}
+
+/* cards */
+.kos-card{overflow:hidden;display:flex;flex-direction:column;transition:.18s;cursor:pointer;position:relative}
+.kos-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(24,20,16,.09);border-color:var(--line2)}
+.kos-media{position:relative;aspect-ratio:4/3;background:#efe9e1;overflow:hidden}
+.kos-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.kos-card:hover .kos-media img{transform:scale(1.035)}
+.kos-body{padding:13px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.kos-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:5px;letter-spacing:-.01em}
+.kos-name svg{width:14px;height:14px;color:var(--ok);flex:none}
+.kos-loc{color:var(--mut);font-size:12.5px;display:flex;align-items:center;gap:3px}
+.kos-loc svg{width:12px;height:12px;flex:none;margin-top:-1px}
+.kos-meta{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)}
+.kos-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--line2)}
+.star{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.star svg{width:12px;height:12px;color:var(--pri)}
+.kos-foot{margin-top:auto;padding-top:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.kos-price{display:flex;align-items:baseline;gap:3px}
+.kos-price b{font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.kos-price i{font-style:normal;color:var(--mut);font-size:11.5px}
+.avail{font-size:11.5px;font-weight:600;color:var(--ok);white-space:nowrap}
+.avail.off{color:var(--bad)}
+.fav{position:absolute;right:9px;top:9px;background:rgba(255,255,255,.95);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.12);transition:.15s}
+.fav:hover{transform:scale(1.06)}
+.fav svg{width:16px;height:16px}
+.fav .hollow{fill:none;stroke:#5f564b;stroke-width:1.8}
+.fav .full{fill:var(--pri)}
+.sold-tag{position:absolute;left:9px;top:9px;background:rgba(23,19,16,.86);color:#fff;font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:5px;z-index:2}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.step{padding-top:18px;border-top:1px solid var(--line2)}
+.step .n{font-size:11.5px;font-weight:700;color:var(--pri);letter-spacing:.08em;margin-bottom:10px;background:none;width:auto;height:auto;display:block}
+.step h3{font-size:15.5px}
+.step p{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.6}
+/* owner cta */
+.owner-cta{background:var(--dark);border-radius:18px;padding:36px 38px;color:#fff;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.owner-cta h2{color:#fff;font-size:26px;letter-spacing:-.025em;line-height:1.25}
+.owner-cta p{color:#a89e92;font-size:14px;margin-top:10px;max-width:440px;line-height:1.65}
+.owner-cta .btn{margin-top:20px}
+.owner-list{list-style:none}
+.owner-list li{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#d8d0c4;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.owner-list li:last-child{border-bottom:none}
+.owner-list svg{width:15px;height:15px;color:var(--pri);flex:none;margin-top:2px}
+/* testimonial */
+.testi{padding:20px}
+.testi p{font-size:13.5px;color:var(--ink2);line-height:1.68;margin-bottom:16px}
+.testi .who{display:flex;gap:10px;align-items:center}
+.testi .who .avatar{width:34px;height:34px;font-size:12px}
+/* pages */
+.page{padding:32px 0 64px;min-height:60vh}
+.filters{padding:18px;display:flex;flex-direction:column;gap:15px}
+.filters label{font-weight:600;font-size:12.5px;display:block;margin-bottom:7px;color:var(--ink2)}
+.filters select{width:100%;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;background:#fff;font-size:13.5px}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px}
+.fgroup .chip{font-size:11.5px;padding:5px 9px}
+.detail-top{display:grid;grid-template-columns:1.32fr 1fr;gap:28px;align-items:start}
+.gallery{position:relative}
+.gallery .main{height:390px;border-radius:16px;background:#efe9e1;overflow:hidden}
+.gallery .main img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumbs div{height:74px;flex:1;border-radius:9px;overflow:hidden;cursor:pointer;opacity:.72;background:#efe9e1;transition:.15s}
+.thumbs div img{width:100%;height:100%;object-fit:cover}
+.thumbs div.on{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
+.thumbs div:hover{opacity:1}
+.price-card{padding:20px;position:sticky;top:86px}
+.price-card .amount{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.prow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.prow:last-child{border-bottom:none}
+.prow b{font-weight:700;color:var(--ink);text-align:right}
+.mapbox{border-radius:12px;overflow:hidden;border:1px solid var(--line);height:280px;background:#efe9e1}
+.mapbox iframe{width:100%;height:100%;border:0}
+.review{padding:14px 0;border-bottom:1px solid var(--line)}
+.review:last-child{border-bottom:none}
+.review .h{display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.review .h b{font-size:13.5px}
+.review .h .avatar{width:28px;height:28px;font-size:11px}
+.review p{font-size:13px;color:var(--mut);line-height:1.6}
+/* chat */
+.chat-wrap{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+.chat-box{height:540px;display:flex;flex-direction:column;overflow:hidden}
+.chat-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;gap:11px;align-items:center}
+.chat-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px;background:#f7f3ec}
+.msg{max-width:74%;padding:9px 13px;border-radius:12px;border-bottom-left-radius:4px;font-size:13.5px;background:#fff;border:1px solid var(--line);line-height:1.5}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-color:var(--ink);border-bottom-left-radius:12px;border-bottom-right-radius:4px}
+.msg small{display:block;font-size:10px;opacity:.55;margin-top:3px}
+.chat-in{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.chat-in input{flex:1;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;outline:none;min-width:0}
+.chat-in input:focus{border-color:var(--ink2)}
+.side-card{padding:18px}
+/* account */
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{padding:11px 1px;font-weight:600;font-size:13.5px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--pri)}
+.tl{display:flex;margin:16px 0 2px}
+.tl .st{flex:1;text-align:center;position:relative;font-size:11px;font-weight:600;color:var(--mut);padding-top:22px}
+.tl .st:before{content:"";width:10px;height:10px;border-radius:50%;background:#e0d8cd;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1}
+.tl .st.done{color:var(--ok)}
+.tl .st.done:before{background:var(--ok)}
+.tl .st.now{color:var(--ink)}
+.tl .st.now:before{background:var(--pri);box-shadow:0 0 0 4px var(--pri-l)}
+.tl .st:after{content:"";position:absolute;top:4px;left:50%;width:100%;height:1px;background:#e0d8cd;z-index:0}
+.tl .st:last-child:after{display:none}
+.tierbar{height:8px;background:#eee7dd;border-radius:999px;overflow:hidden;margin-top:9px}
+.tierbar div{height:100%;background:var(--pri);border-radius:999px}
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.bar-chart .b{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:10.5px;color:var(--mut)}
+.bar-chart .b i{width:100%;max-width:34px;background:var(--pri);border-radius:5px 5px 0 0;display:block;opacity:.9}
+.bar-chart .b span{font-weight:600;color:var(--ink);font-size:10px;white-space:nowrap}
+/* modal & misc */
+.modal-bg{position:fixed;inset:0;background:rgba(23,19,16,.55);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:100;padding:18px}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:24px;max-height:92vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.modal h3{margin-bottom:3px}
+.field{margin-top:12px}
+.field label{font-weight:600;font-size:12.5px;display:block;margin-bottom:5px;color:var(--ink2)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;outline:none;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink2);box-shadow:0 0 0 3px #f4efe8}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:200;box-shadow:0 14px 40px rgba(0,0,0,.3);opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;padding:46px 20px;color:var(--mut);font-size:13.5px}
+.empty .e{display:none}
+/* footer */
+.foot{background:var(--dark);color:#a89e92;padding:44px 0 22px;font-size:13px}
+.foot .cols{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:36px}
+.foot .logo{color:#fff;font-size:20px}
+.foot .logo .mark{background:var(--pri)}
+.foot h4{color:#8d8377;margin-bottom:13px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.foot li{list-style:none;margin-bottom:8px}
+.foot a{color:#ddd5c9}
+.foot a:hover{color:#fff}
+.foot .brand p{max-width:330px;margin-top:12px;line-height:1.65;color:#a89e92}
+.foot .contact{margin-top:12px;color:#ddd5c9}
+.foot .bottom{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#8d8377}
+@media(max-width:960px){
+  .hero{padding:36px 0 44px}
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero h1{font-size:38px}
+  .hero-photo{height:340px}
+  .hero-card{left:12px;bottom:12px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .detail-top,.chat-wrap{grid-template-columns:1fr}
+  .price-card{position:static}
+  .owner-cta{grid-template-columns:1fr;gap:22px;padding:28px}
+  .trust-in{grid-template-columns:repeat(2,1fr);gap:14px}
+  .foot .cols{grid-template-columns:1.4fr 1fr 1fr;gap:24px}
+  .nav-links{display:none}
+  .chart-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:600px){
+  .g2,.g3,.g4,.steps{grid-template-columns:1fr}
+  .hero h1{font-size:31px}
+  h1{font-size:28px}
+  .sec-t{font-size:23px}
+  .searchbox{flex-wrap:wrap}
+  .searchbox input{width:100%;flex:1 1 60%}
+  .searchbox .btn{flex:1 1 100%;margin-top:2px}
+  .thumbs div{height:58px}
+  .gallery .main{height:280px}
+  .foot .cols{grid-template-columns:1fr 1fr}
+  .foot .brand{grid-column:1/-1}
+  .stat-row{gap:22px}
+  .chat-wrap{grid-template-columns:1fr}
+  .tabs{gap:16px}
+  .tabs button{font-size:12.5px}
+}
+
+.chip svg{width:12px;height:12px;color:var(--ok);flex:none}
+.prow b svg{width:12px;height:12px;vertical-align:-1px}
+.lockline{display:flex;gap:6px;align-items:flex-start;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--mut);line-height:1.5;text-align:left}
+.lockline svg{width:13px;height:13px;flex:none;margin-top:1px;color:var(--ok)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi-grid div{background:#fff;padding:13px 14px}
+.kpi-grid b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.kpi-grid span{font-size:11.5px;color:var(--mut)}
+@media(max-width:700px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
+.cari-layout{grid-template-columns:280px 1fr;gap:22px;align-items:start}
+.loy-grid{grid-template-columns:1.2fr 1fr;align-items:start}
+@media(max-width:900px){.cari-layout,.loy-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="container nav-in">
+    <a class="logo" href="#/"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/></svg></span>kosku</a>
+    <div class="nav-links">
+      <a href="#/" data-r="/">Beranda</a>
+      <a href="#/cari" data-r="/cari">Cari kos</a>
+      <a href="#/akun" data-r="/akun">Akun</a>
+      <a href="#/pemilik" data-r="/pemilik">Untuk pemilik</a>
+    </div>
+    <div class="nav-right">
+      <a class="pill" href="#/akun"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><b id="navPts">0</b> poin</a>
+      <div class="avatar" title="Oktavianus A. N. Dae">AD</div>
+    </div>
+  </div>
+</nav>
+<div class="promo-strip">Booking pertama potong <b>Rp50.000</b> — kode <b>KOSKU50</b> otomatis dipakai saat checkout.</div>
+<main id="app"></main>
+<footer class="foot">
+  <div class="container">
+    <div class="cols">
+      <div class="brand">
+        <div class="logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/></svg></span>kosku</div>
+        <p>Marketplace kos dan hunian di Ende, NTT. Foto asli, harga jelas, dan pemilik yang bisa dihubungi langsung.</p>
+        <p class="contact">support@kosku.id<br>Senin–Jumat, 08.00–17.00 WITA</p>
+      </div>
+      <div>
+        <h4>Jelajahi</h4>
+        <ul><li><a href="#/">Beranda</a></li><li><a href="#/cari">Cari kos</a></li><li><a href="#/cari">Kos terverifikasi</a></li><li><a href="#/pemilik">Untuk pemilik</a></li></ul>
+      </div>
+      <div>
+        <h4>Bantuan</h4>
+        <ul><li><a href="#/akun">Pusat bantuan</a></li><li><a href="#/akun">Program poin</a></li><li><a href="#/">Etika &amp; keamanan</a></li><li><a href="#/">Kebijakan privasi</a></li></ul>
+      </div>
+    </div>
+    <p style="margin-top:28px;font-size:11.5px;color:#8d8377;line-height:1.8">Kelompok 8 — Oktavianus Avilaryl Nggai Dae (2024710025) · Adventus Kara Biga (2024710017) · Arjuna Keta Jata (2024710046) · Theresia Rosalina (2024710015) · Balbina Maru (2024710035)</p>
+    <div class="bottom">
+      <span>© 2026 Kosku · Proyek Kelas Bisnis Digital &amp; E-Commerce</span>
+      <span>Data simulasi untuk latihan kelas, bukan data usaha nyata.</span>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= DATA (sumber: Logbook Kelompok 8 + dokumen tugas proyek) ================= */
+const FAC = ["WiFi","AC","Kamar mandi dalam","Parkir","Keamanan 24 jam","Dapur bersama","Balkon"];
+const DISTRICTS = ["Kuanfatu","Wolomarang","Nguo","Kramat","Ndori","Waiatar","Boru","Paha"];
+/* koordinat perkiraan kelurahan di Kota Ende untuk peta simulasi */
+const COORD = {Kuanfatu:[-8.8560,121.6480],Wolomarang:[-8.8290,121.6730],Nguo:[-8.8600,121.6700],Kramat:[-8.8470,121.6560],Ndori:[-8.8370,121.6410],Waiatar:[-8.8500,121.6820],Boru:[-8.8620,121.6540],Paha:[-8.8330,121.6600]};
+function mapSrc(k){
+ const c=COORD[k.district]||[-8.8432,121.6626];
+ const d=0.006;
+ return "https://www.openstreetmap.org/export/embed.html?bbox="+(c[1]-d)+","+(c[0]-d)+","+(c[1]+d)+","+(c[0]+d)+"&layer=mapnik&marker="+c[0]+","+c[1];
+}
+const KOS = [
+ {id:1,name:"Kos Putri Ana",type:"Putri",district:"Kuanfatu",price:450000,rating:4.8,reviews:14,dist:"450 m dari kampus UNDKEN",verified:true,featured:true,g:1,emoji:"🏡",cap:"8 kamar · 3 kosong",dp:450000,elec:"Listrik token, dibayar sendiri",owner:{name:"Bu Ana",resp:"± 10 menit"},fac:["WiFi","AC","Kamar mandi dalam","Keamanan 24 jam"],
+  desc:"Kos putri dekat kampus, kamar bersih dan rapi, ada area cuci, dan penjaga kos. Harga sudah termasuk air; listrik token dibayar sendiri. Cocok untuk mahasiswi tahun 2-4.",
+  rv:[{n:"Maria F.",s:5,t:"Bersih, dekat kampus, Bu Ana ramah. Foto sesuai asli."},{n:"Rina S.",s:5,t:"Sudah 1 tahun kost, nyaman dan aman."},{n:"Tuti P.",s:4,t:"WiFi kadang lemot jam malam, selain itu bagus."}]},
+ {id:2,name:"Kostan Ende Prime",type:"Campuran",district:"Wolomarang",price:950000,rating:4.9,reviews:9,dist:"800 m dari pusat kota",verified:true,featured:true,g:2,emoji:"🏢",cap:"6 unit · 2 kosong",dp:950000,elec:"Listrik sudah termasuk",owner:{name:"Pak Yoseph",resp:"± 30 menit"},fac:["WiFi","AC","Kamar mandi dalam","Parkir","Keamanan 24 jam","Balkon"],
+  desc:"Kostan premium: full furnitur (bed, lemari, meja kerja, kulkas mini), AC, WiFi fiber 100 Mbps, parkir motor, dan akses kartu. Cocok untuk pekerja/karyawan.",
+  rv:[{n:"Danil R.",s:5,t:"Sepenuhnya sesuai deskripsi, kerja remote enak karena WiFi kencang."},{n:"Sinta W.",s:5,t:"Paling worth it di Ende, bersih banget."}]},
+ {id:3,name:"Kos Bapak Yoseph",type:"Putra",district:"Nguo",price:375000,rating:4.6,reviews:21,dist:"1,2 km dari pasar Ende",verified:true,featured:false,g:3,emoji:"🏘️",cap:"10 kamar · 4 kosong",dp:375000,elec:"Listrik token, dibayar sendiri",owner:{name:"Bapak Yoseph",resp:"± 1 jam"},fac:["WiFi","Kamar mandi dalam","Parkir","Dapur bersama"],
+  desc:"Kos putra ekonomis dengan dapur bersama dan area jemur luas. Dekat warung dan angkot, cocok budget mahasiswa. Mandi air panas tersedia.",
+  rv:[{n:"Yohanes L.",s:5,t:"Murah dan tenang, dapur bersama bikin hemat."},{n:"Petrus M.",s:4,t:"Lokasi sedikit jauh dari kampus, tapi sepadan dengan harganya."}]},
+ {id:4,name:"Asrama Mahasiswa Lopo",type:"Putra",district:"Kramat",price:350000,rating:4.5,reviews:17,dist:"300 m dari gerbang kampus",verified:true,featured:false,g:4,emoji:"🎓",cap:"12 kamar · 5 kosong",dp:350000,elec:"Listrik sudah termasuk",owner:{name:"Pak Dominggus",resp:"± 30 menit"},fac:["WiFi","Parkir","Dapur bersama"],
+  desc:"Asrama khusus mahasiswa, sangat dekat kampus. Harga sudah termasuk listrik dan air. Ada jadwal belajar bersama tiap minggu. Fokus: tempat tinggal hemat.",
+  rv:[{n:"Benediktus K.",s:5,t:"Cukup untuk mahasiswa, dekat banget kampus."},{n:"Marcel H.",s:4,t:"Fasilitas standar, tapi lokasi juara."}]},
+ {id:5,name:"Kos Putri Sela",type:"Putri",district:"Ndori",price:525000,rating:4.7,reviews:11,dist:"1 km dari UNDKEN",verified:true,featured:true,g:5,emoji:"🏠",cap:"7 kamar · 2 kosong",dp:525000,elec:"Listrik token, dibayar sendiri",owner:{name:"Ibu Sela",resp:"± 15 menit"},fac:["WiFi","AC","Kamar mandi dalam","Keamanan 24 jam","Balkon"],
+  desc:"Kos putri dengan akses kartu, area duduk depan kamar (balkon), dan pencahayaan alami. Lingkungan tenang, tetangga mayoritas keluarga.",
+  rv:[{n:"Fransiska A.",s:5,t:"Aman dan tenang, Ibu Sela selalu sigap kalau ada keperluan."},{n:"Lena D.",s:4,t:"Kamar cerah, balkon luas."}]},
+ {id:6,name:"Kostan Waijar",type:"Campuran",district:"Waiatar",price:750000,rating:4.8,reviews:7,dist:"1,5 km dari bandara",verified:true,featured:false,g:6,emoji:"🌴",cap:"5 unit · 1 kosong",dp:750000,elec:"Listrik sudah termasuk",owner:{name:"Bapak Emanuel",resp:"± 20 menit"},fac:["WiFi","AC","Kamar mandi dalam","Parkir","Keamanan 24 jam","Dapur bersama"],
+  desc:"Kostan keluarga, 2 lantai, ada taman kecil dan dapur modern bersama. Dekat jalur utama ke bandara. Sistem langganan, minimum sewa 3 bulan.",
+  rv:[{n:"Aldo N.",s:5,t:"Suasana rumah, bukan kos. Dekat bandara, praktis."},{n:"Gita M.",s:5,t:"Dapur resik, cocok yang sering masak."}]},
+ {id:7,name:"Kos Keluarga Marisa",type:"Campuran",district:"Boru",price:400000,rating:4.4,reviews:19,dist:"900 m dari kantor distrik",verified:false,featured:false,g:7,emoji:"🛖",cap:"9 kamar · 3 kosong",dp:400000,elec:"Listrik token, dibayar sendiri",owner:{name:"Ibu Marisa",resp:"± 3 jam"},fac:["Parkir","Dapur bersama"],
+  desc:"Kos keluarga bersahaja, harga bersahabat, bisa masak sendiri. Sedang dalam proses verifikasi dokumen oleh tim Kosku (badge akan muncul setelah lolos).",
+  rv:[{n:"Ronald S.",s:4,t:"Hemat, ibu Marisa ramah. Fasilitas standar."}]},
+ {id:8,name:"Kos Lentera",type:"Putra",district:"Paha",price:425000,rating:4.6,reviews:13,dist:"700 m dari kampus",verified:true,featured:false,g:8,emoji:"💡",cap:"6 kamar · 3 kosong",dp:425000,elec:"Listrik sudah termasuk",owner:{name:"Pak Anton",resp:"± 45 menit"},fac:["WiFi","Kamar mandi dalam","Parkir"],
+  desc:"Kos putra dengan koridor terang — namanya diambil dari lentera — kamar luas, harga termasuk listrik. Ada aturan kunjungan yang jelas untuk keamanan bersama.",
+  rv:[{n:"Yakobus T.",s:5,t:"Kamar luas, hemat karena listrik sudah termasuk."},{n:"Filipus G.",s:4,t:"Tenang, cocok buat fokus kuliah."}]}
+];
+/* --- foto contoh (Unsplash) untuk simulasi kelas --- */
+const PHOTOS=["1522708323590-d24dbb6b0267","1502672260266-1c1ef2d93688","1560448204-e02f11c3d0e2","1493809842364-78817add7ffb","1616594039964-ae9021a400a0","1616486338812-3dadae4b4ace","1586023492125-27b2c045efd7","1554995207-c18c203602cb","1598928506311-c55ded91a20c","1560185127-6ed189bf02f4","1555854877-bab0e564b8d5","1540518614846-7eded433c457","1505693416388-ac5ce068fe85","1522771739844-6a9f6d5f14af","1595526114035-0d45ed16cfbf","1631049307264-da0ec9d70304","1567767292278-a4f21aa2d36e","1615874959474-d609969a20ed","1600607687939-ce8a6c25118c","1512918728675-ed5a9ecdebfd"];
+const KOSPI={1:[12,18,15,6],2:[5,13,19,8],3:[14,11,16,7],4:[11,15,14,10],5:[18,12,20,17],6:[13,5,3,19],7:[16,14,11,2],8:[20,15,12,7]};
+function pic(k,i=0){const a=KOSPI[k.id]||[1,2,3,4];const id=PHOTOS[(a[i%a.length]-1+PHOTOS.length)%PHOTOS.length];return "https://images.unsplash.com/photo-"+id+"?auto=format&fit=crop&w=900&q=72";}
+const ICO={
+ pin:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 4.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>',
+ heart:'<svg class="hollow" viewBox="0 0 24 24" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21.5l8.8-8.5a5.2 5.2 0 0 0 0-7.4Z"/></svg>',
+ heartFill:'<svg class="full" viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21.5l8.8-8.5a5.2 5.2 0 0 0 0-7.4Z"/></svg>'
+};
+const GREET=["Halo Kak, saya {o}. Ada kamar yang Kakak lihat tersedia. Boleh saya jelaskan?","Kakak mau survey kapan? Saya bisa antar lihat kamar langsung, gratis ya."];
+const OWNER_REPLY=["Boleh, Kak. Silakan survey hari ini juga, saya free sore. Mau dijemput atau ketemu di kos?","Boleh, Kak. Mau survey kapan? Saya siapkan kamarnya. Gratis biaya survey ya.","Tentu bisa. Untuk booking, deposit sama dengan 1 bulan sewa dan bisa dibayar lewat Kosku (QRIS/VA), aman dan ada bukti digitalnya.","Bisa, Kak. Kalau sekarang, totalnya termasuk promo KOSKU50. Mau saya bantu buatkan booking-nya?"];
+/* ================= STATE ================= */
+const LSKEY="kosku_state_v1";
+function loadState(){try{const s=JSON.parse(localStorage.getItem(LSKEY));if(s&&s.v===1)return s;}catch(e){}
+ return {v:1,pts:150,fav:[],bookings:[],tickets:[],chats:{},sold:{},usedPromo:false,payments:[]};}
+let S=loadState();
+function save(){localStorage.setItem(LSKEY,JSON.stringify(S));}
+/* ================= HELPERS ================= */
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
+function rp(n){return "Rp"+n.toLocaleString("id-ID");}
+function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+function byId(id){return KOS.find(k=>k.id===id);}
+function img(k,i=0){return '<img src="'+pic(k,i)+'" alt="Foto '+esc(k.name)+'" loading="lazy" decoding="async">';}
+function gallery(k,i=0){return '<div class="main"><img id="galMain" src="'+pic(k,i)+'" alt="Foto '+esc(k.name)+'"></div>';}
+function stars(r){return ICO.star+r.toFixed(1);}
+function favBtn(k){const f=S.fav.includes(k.id);return '<button class="fav" onclick="event.stopPropagation();toggleFav('+k.id+')" aria-label="Simpan ke favorit">'+(f?ICO.heartFill:ICO.heart)+'</button>';}
+function kosCard(k){const sold=S.sold[k.id];
+ const avail=sold?"Kamar penuh":((k.cap.split(" · ")[1]||"Tersedia"));
+ return '<article class="card kos-card" onclick="location.hash=\'#/kos/'+k.id+'\'">'
+ +favBtn(k)
+ +'<div class="kos-media">'+(sold?'<span class="sold-tag">Penuh</span>':'')+img(k)+'</div>'
+ +'<div class="kos-body">'
+ +'<div class="kos-name">'+esc(k.name)+(k.verified?ICO.check:'')+'</div>'
+ +'<div class="kos-loc">'+ICO.pin+esc(k.district)+' · '+esc(k.dist)+'</div>'
+ +'<div class="kos-meta"><span class="star">'+stars(k.rating)+'</span><span>'+k.reviews+' ulasan</span><span class="dot"></span><span>'+k.type+'</span></div>'
+ +'<div class="kos-foot"><div class="kos-price"><b>'+rp(k.price)+'</b><i>/bulan</i></div><span class="avail'+(sold?' off':'')+'">'+avail+'</span></div>'
+ +'</div></article>';}
+function toggleFav(id){const k=byId(id);if(S.fav.includes(id)){S.fav=S.fav.filter(x=>x!==id);toast("Dihapus dari favorit");}else{S.fav.push(id);toast(k.name+" disimpan ke favorit");}save();route();}
+/* ================= ROUTER ================= */
+const app=$("#app");
+function route(){
+ const h=location.hash||"#/";
+ const seg=h.replace(/^#\/?/,"").split("/");
+ const base=seg[0]||"";
+ const navR=base==="kos"||base==="cari"?"/cari":"/"+base;
+ $$(".nav-links a").forEach(a=>a.classList.toggle("active",a.dataset.r===navR));
+ $("#navPts").textContent=S.pts;
+ if(base==="")renderHome();
+ else if(base==="cari")renderCari();
+ else if(base==="kos")renderDetail(+seg[1]);
+ else if(base==="chat")renderChat(+seg[1]);
+ else if(base==="akun"){if(["booking","fav","pay","duk","loy"].includes(seg[1]))TAB=seg[1];renderAkun();}
+ else if(base==="pemilik")renderPemilik();
+ else renderHome();
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+/* ================= HOME ================= */
+function renderHome(){
+ const feat=KOS.filter(k=>k.featured).concat(KOS.filter(k=>!k.featured)).slice(0,4);
+ app.innerHTML=
+ '<section class="hero"><div class="container hero-grid">'
+ +'<div class="hero-copy">'
+ +'<span class="eyebrow">Kos &amp; hunian di Ende, NTT</span>'
+ +'<h1>Temukan kos yang <span class="hl">pas</span>, tanpa drama.</h1>'
+ +'<p>Foto asli, harga jelas, dan pemilik yang bisa langsung dihubungi. Setiap listing di Kosku dicek dulu sebelum tayang.</p>'
+ +'<div class="searchbox"><span class="si">'+ICO.pin+'</span><input id="heroQ" placeholder="Cari daerah, nama kos, atau fasilitas" onkeydown="if(event.key===\'Enter\')goCari(this.value)"><button class="btn acc" onclick="goCari(document.getElementById(\'heroQ\').value)">'+ICO.search+'Cari</button></div>'
+ +'<div class="popular"><span>Populer:</span>'
+ +['Kuanfatu','Wolomarang','WiFi','Putri'].map(q=>'<button class="pop-chip" onclick="goCari(\''+q+'\')">'+q+'</button>').join('')
+ +'</div>'
+ +'<div class="stat-row"><div><b>8</b><span>kos terverifikasi</span></div><div><b>4,8</b><span>rating rata-rata</span></div><div><b>&lt; 1 jam</b><span>respons pemilik</span></div></div>'
+ +'</div>'
+ +'<div class="hero-media"><img class="hero-photo" src="https://images.unsplash.com/photo-'+PHOTOS[1]+'?auto=format&fit=crop&w=1100&q=75" alt="Ruang tamu kos di Ende">'
+ +'<span class="hero-badge">'+ICO.shield+'Terverifikasi</span>'
+ +'<div class="hero-card"><img src="https://images.unsplash.com/photo-'+PHOTOS[17]+'?auto=format&fit=crop&w=160&q=70" alt=""><div><b>Kos Putri Ana</b><span>Rp450.000 / bulan</span><span class="ok">3 kamar kosong</span></div></div>'
+ +'</div></div></section>'
+ +'<div class="trust"><div class="container trust-in">'
+ +[[ICO.check,'Foto sesuai kondisi asli'],[ICO.card,'Harga tanpa biaya tersembunyi'],[ICO.shield,'Pemilik terverifikasi'],[ICO.clock,'Ketersediaan real-time']].map(x=>'<div class="trust-item">'+x[0]+x[1]+'</div>').join('')
+ +'</div></div>'
+ +'<section class="sec"><div class="container">'
+ +'<div class="sec-head"><div><h2 class="sec-t">Kos pilihan di Ende</h2><p class="sec-s">Listing dengan foto asli dan data yang sudah dicek tim Kosku.</p></div><a class="link-more" href="#/cari">Lihat semua kos '+ICO.arrow+'</a></div>'
+ +'<div class="grid g4">'+feat.map(kosCard).join('')+'</div>'
+ +'</div></section>'
+ +'<section class="sec alt"><div class="container">'
+ +'<div class="sec-head"><div><h2 class="sec-t">Dari cari sampai check-in</h2><p class="sec-s">Tiga langkah, semuanya tercatat di aplikasi.</p></div></div>'
+ +'<div class="steps">'
+ +[['01','Cari &amp; bandingkan','Filter daerah, budget, dan fasilitas. Simpan kos favorit untuk dibandingkan nanti.'],
+  ['02','Chat &amp; survey','Tanya pemilik langsung lewat chat. Atur jadwal lihat kamar tanpa tukar nomor pribadi.'],
+  ['03','Booking &amp; check-in','Bayar DP lewat QRIS atau VA. Bukti pembayaran digital, status check-in bisa dipantau.']]
+ .map(x=>'<div class="step"><div class="n">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('')
+ +'</div></div></section>'
+ +'<section class="sec"><div class="container">'
+ +'<div class="owner-cta"><div><h2>Punya kos di Ende?<br>Listing-nya gratis.</h2><p>Kami hanya mengambil komisi dari transaksi sewa yang berhasil. Kamu tetap pegang kendali atas harga dan ketersediaan kamar.</p><a class="btn acc" href="#/pemilik">Buka portal pemilik '+ICO.arrow+'</a></div>'
+ +'<ul class="owner-list">'
+ +['Update status kamar kapan saja, langsung sinkron ke listing.','Pembayaran DP diteruskan otomatis setelah check-in.','Opsi iklan prioritas dan paket VIP kalau ingin lebih terlihat.'].map(t=>'<li>'+ICO.check+t+'</li>').join('')
+ +'</ul></div>'
+ +'</div></section>'
+ +'<section class="sec alt"><div class="container">'
+ +'<div class="sec-head"><div><h2 class="sec-t">Kata penghuni Kosku</h2><p class="sec-s">Ulasan hanya bisa ditulis setelah booking dan check-in.</p></div></div>'
+ +'<div class="grid g3">'
+ +[['Maria F.','Mahasiswi · Kos Putri Ana','Semua sesuai foto. Booking lewat QRIS cepat dan bukti pembayarannya jelas. Sekarang saya ajak teman kostan pakai Kosku juga.'],
+  ['Danil R.','Karyawan · Kostan Ende Prime','Yang saya butuh jelas dan cepat. Pemilik balas di bawah 30 menit, check-in lancar tanpa drama.'],
+  ['Bu Ana','Pemilik · Kos Putri Ana','Dulu nyari penyewa lewat mulut ke mulut. Sekarang tiga kamar terisi lewat Kosku, dan saya cuma bayar komisi kalau deal.']]
+ .map(x=>'<div class="card testi"><p>“'+x[2]+'”</p><div class="who"><div class="avatar">'+x[0][0]+'</div><div class="small"><b>'+x[0]+'</b><br><span class="mut">'+x[1]+'</span></div></div></div>').join('')
+ +'</div></div></section>';
+}
+function goCari(q){location.hash="#/cari";setTimeout(()=>{const i=$("#fQ");if(i){i.value=q;doFilter();}},60);}
+/* ================= CARI ================= */
+function renderCari(){
+ app.innerHTML='<div class="container page">'
+ +'<h2 class="sec-t">Cari kos di Ende</h2><p class="sec-s">Pilih daerah, budget, dan fasilitas yang paling penting buatmu.</p>'
+ +'<div class="grid cari-layout" id="cariGrid">'
+ +'<div class="card filters">'
+ +'<div><label>Kata kunci</label><input id="fQ" placeholder="Nama kos atau fasilitas…" style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;font-size:13.5px" oninput="doFilter()"></div>'
+ +'<div><label>Daerah</label><select id="fD" onchange="doFilter()"><option value="">Semua daerah</option>'+DISTRICTS.map(d=>'<option>'+d+'</option>').join("")+'</select></div>'
+ +'<div><label>Budget / bulan</label><select id="fB" onchange="doFilter()"><option value="">Semua rentang</option><option value="500">≤ Rp500.000</option><option value="750">Rp500.000 – Rp750.000</option><option value="9999">&gt; Rp750.000</option></select></div>'
+ +'<div><label>Perlu fasilitas</label><div class="fgroup" id="fF">'+FAC.map((f,i)=>'<button class="chip" data-f="'+f+'" onclick="this.classList.toggle(\'on\');doFilter()">'+f+'</button>').join("")+'</div></div>'
+ +'<div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="fV" checked onchange="doFilter()" style="width:auto"> Hanya yang terverifikasi</label></div>'
+ +'<button class="btn ghost sm" onclick="resetFilter()">Reset filter</button>'
+ +'</div>'
+ +'<div><div class="mapbox" style="height:190px"><iframe loading="lazy" title="Peta sebaran kos di Kota Ende" src="https://www.openstreetmap.org/export/embed.html?bbox=121.620,-8.885,121.710,-8.805&layer=mapnik&marker=-8.8432,121.6626"></iframe></div>'
+ +'<p class="small mut" style="margin:6px 0 14px;font-size:11.5px">Peta Kota Ende. Titik menandai pusat kota — lokasi tiap kos dijelaskan di halaman detail.</p>'
+ +'<div id="resCount" class="small mut" style="margin-bottom:12px"></div>'
+ +'<div class="grid g3" id="resGrid"></div>'
+ +'</div></div></div>';
+ doFilter();
+}
+function doFilter(){
+ const q=($("#fQ").value||"").toLowerCase(),d=$("#fD").value,b=+$("#fB").value||0,fv=$("#fV").checked,
+ facs=$$("#fF .chip.on").map(c=>c.dataset.f);
+ let list=KOS.filter(k=>{
+  if(q&&!((k.name+" "+k.district+" "+k.dist+" "+k.fac.join(" ")).toLowerCase().includes(q)))return false;
+  if(d&&k.district!==d)return false;
+  if(b){if(b<9000&&k.price>500000*b)return false;if(b===500&&k.price>500000)return false;if(b===750&&(k.price>750000||k.price<=500000))return false;if(b>=9000&&k.price<=750000)return false;}
+  if(fv&&!k.verified)return false;
+  if(facs.length&&!facs.every(f=>k.fac.includes(f)))return false;
+  return true;});
+ list.sort((a,z)=>z.rating-a.rating);
+ $("#resCount").innerHTML="<b>"+list.length+"</b> kos ditemukan";
+ $("#resGrid").innerHTML=list.length?list.map(kosCard).join(""):'<div class="empty" style="grid-column:1/-1">Tidak ada kos yang cocok. Coba longgarkan filter.</div>';
+}
+function resetFilter(){const g=$("#cariGrid");$("#fQ").value="";$("#fD").value="";$("#fB").value="";$("#fV").checked=true;$$("#fF .chip.on",g).forEach(c=>c.classList.remove("on"));doFilter();}
+/* ================= DETAIL ================= */
+function renderDetail(id){
+ const k=byId(id);if(!k){location.hash="#/cari";return;}
+ const sold=S.sold[k.id];
+ const revs=(k.rv||[]).map(r=>'<div class="review"><div class="h"><div class="avatar">'+r.n[0]+'</div><b>'+r.n+'</b><span class="badge b-ver">Ulasan terverifikasi</span><span class="sp"></span><span class="star">'+stars(r.s)+'</span></div><p>'+r.t+'</p></div>').join("");
+ app.innerHTML='<div class="container page">'
+ +'<a href="#/cari" class="small" style="font-weight:600;color:var(--mut)">← Kembali ke hasil pencarian</a>'
+ +'<div class="detail-top" style="margin-top:14px">'
+ +'<div><div class="gallery">'+gallery(k)+'</div>'
+ +'<div class="thumbs">'+[0,1,2,3].map(i=>'<div class="'+(i===0?"on":"")+'" onclick="swapGallery('+k.id+','+i+')"><img src="'+pic(k,i)+'" alt="Foto '+(i+1)+'"></div>').join('')+'</div>'
+ +'<div class="card" style="margin-top:16px;padding:20px"><h3>Tentang '+esc(k.name)+'</h3><p class="small mut" style="margin-top:7px;line-height:1.7">'+k.desc+'</p>'
+ +'<h3 style="margin-top:20px;font-size:15.5px">Fasilitas</h3><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">'+k.fac.map(f=>'<span class="chip">'+ICO.check+f+'</span>').join("")+'</div>'
+ +'<h3 style="margin-top:20px;font-size:15.5px">Lokasi</h3><p class="kos-loc" style="margin:8px 0 10px;font-size:13px">'+ICO.pin+esc(k.district)+', Kota Ende — '+esc(k.dist)+'</p>'
+ +'<div class="mapbox" style="height:220px"><iframe loading="lazy" title="Peta lokasi '+esc(k.name)+'" src="'+mapSrc(k)+'"></iframe></div>'
+ +'<a class="link-more" style="margin-top:10px" href="https://www.google.com/maps/search/'+encodeURIComponent(k.name+", "+k.district+", Ende, NTT")+'" target="_blank" rel="noopener">Buka di Google Maps '+ICO.arrow+'</a>'
+ +'</div></div>'
+ +'<div><div class="card price-card">'
+ +'<div class="row"><div><div class="amount">'+rp(k.price)+'<span class="small mut" style="font-weight:400"> /bulan</span></div>'
+ +'<div class="small mut">'+k.type+' · '+k.district+' · '+k.cap+'</div></div>'
+ +'<span class="sp"></span>'
+ +'<button class="fav" style="position:static;box-shadow:none;border:1px solid var(--line)" onclick="toggleFav('+k.id+')" aria-label="Simpan">'+(S.fav.includes(k.id)?ICO.heartFill:ICO.heart)+'</button></div>'
+ +'<div style="margin-top:10px">'
+ +'<div class="prow"><span>Harga sewa</span><b>'+rp(k.price)+' /bln</b></div>'
+ +'<div class="prow"><span>Deposit (DP)</span><b>'+rp(k.dp)+'</b></div>'
+ +'<div class="prow"><span>Biaya lain</span><b>'+esc(k.elec)+'</b></div>'
+ +'<div class="prow"><span>Biaya tersembunyi</span><b style="color:var(--ok);display:inline-flex;align-items:center;gap:3px">Tidak ada '+ICO.check+'</b></div>'
+ +'</div>'
+ +(sold?'<div class="badge b-red" style="margin-top:14px;width:100%;justify-content:center;padding:10px">Kamar penuh saat ini — simpan untuk notifikasi</div>'
+  :'<button class="btn acc big" style="width:100%;margin-top:16px" onclick="openBooking('+k.id+')">Sewa sekarang</button>')
+ +'<button class="btn ghost big" style="width:100%;margin-top:8px" onclick="location.hash=\'#/chat/'+k.id+'\'">Chat pemilik</button>'
+ +'<p class="small mut" style="margin-top:10px;text-align:center;font-size:12px">Respons '+esc(k.owner.resp)+' · diskon Rp50.000 untuk booking pertama</p>'
+ +'</div>'
+ +'<div class="card" style="padding:18px;margin-top:16px">'
+ +'<div class="row"><div class="avatar lg">'+esc(k.owner.name.split(" ").pop()[0])+'</div><div><b>'+esc(k.owner.name)+'</b><br><span class="small mut">Pemilik kos · '+(k.verified?"terverifikasi Kosku":"verifikasi berjalan")+'</span></div></div>'
+ +'<p class="small mut" style="margin-top:10px">Biasanya membalas dalam '+esc(k.owner.resp)+'.</p>'
+ +'<button class="btn ghost sm" style="margin-top:12px;width:100%;justify-content:center" onclick="location.hash=\'#/chat/'+k.id+'\'">Mulai percakapan</button>'
+ +'</div>'
+ +'<div class="card" style="padding:18px;margin-top:16px"><h3 style="font-size:15px">Ulasan <span class="mut" style="font-weight:400">('+k.reviews+')</span></h3><div style="margin-top:6px">'+revs+'</div></div>'
+ +'</div></div></div>';
+ window._gid=k.id;window._gidx=0;
+}
+function swapGallery(id,i){window._gidx=i;const k=byId(id);const m=$("#galMain");if(m)m.src=pic(k,i);$$(".thumbs div").forEach((d,j)=>d.classList.toggle("on",j===i));}
+/* ================= BOOKING ================= */
+let B=null;
+function openBooking(id){
+ const k=byId(id);
+ B={k:k,months:3,promo:true};
+ const first=!S.usedPromo;
+ B.promo=first;
+ app.insertAdjacentHTML("beforeend",
+ '<div class="modal-bg" id="bkg"><div class="modal" id="bmodal"></div></div>');
+ drawBooking();
+}
+function drawBooking(){
+ const k=B.k;
+ const rent=k.price*B.months, dp=k.dp, promo=B.promo?50000:0, total=rent+dp-promo;
+ const m=$("#bmodal");if(!m)return;
+ m.innerHTML='<div class="row"><h3>Booking kamar</h3><button class="btn ghost sm sp" onclick="closeBooking()">Tutup</button></div>'
+ +'<p class="small mut">'+esc(k.name)+' · '+k.district+' · '+k.cap+'</p>'
+ +'<div class="field"><label>Nama penyewa</label><input id="bNama" value="Oktavianus Avilaryl Nggai Dae"></div>'
+ +'<div class="field"><label>No. WhatsApp</label><input id="bWA" placeholder="08xx" value="0812-0000-0000"></div>'
+ +'<div class="field"><label>Durasi sewa</label><select id="bDur" onchange="B.months=+this.value;drawBooking()"><option value="1">1 bulan</option><option value="3" selected>3 bulan</option><option value="6">6 bulan</option><option value="12">12 bulan</option></select></div>'
+ +'<div class="field"><label>Mulai huni</label><input type="date" id="bMulai" value="2026-12-01"></div>'
+ +'<div class="card" style="padding:12px 14px;background:#faf7f2;margin-top:14px;box-shadow:none">'
+ +'<div class="prow"><span>Sewa '+B.months+' bln × '+rp(k.price)+'</span><b>'+rp(rent)+'</b></div>'
+ +'<div class="prow"><span>Deposit</span><b>'+rp(dp)+'</b></div>'
+ +'<div class="prow"><span>Promo KOSKU50 (pengguna baru)</span><b style="color:var(--ok)">− '+rp(promo)+'</b></div>'
+ +'<div class="prow" style="border-bottom:none"><span>Total dibayar saat booking</span><b style="font-size:15.5px">'+rp(total)+'</b></div>'
+ +'</div>'
+ +'<div class="field"><label>Metode pembayaran</label><select id="bPay"><option>QRIS</option><option>Virtual Account (BCA/Mandiri/BRI)</option><option>Transfer bank</option></select></div>'
+ +'<button class="btn acc big" style="width:100%;margin-top:14px" onclick="confirmBooking()">Bayar '+rp(total)+' &amp; booking</button>'
+ +'<div class="lockline">'+ICO.shield+'<span>Pembayaran diproses lewat payment gateway. Dana diteruskan ke pemilik setelah check-in berhasil.</span></div>';
+}
+function confirmBooking(){
+ const nama=$("#bNama").value.trim()||"Penyewa";
+ const dur=$("#bDur").value,mulai=$("#bMulai").value,pay=$("#bPay").value;
+ const total=B.k.price*dur+B.k.dp-(B.promo?50000:0);
+ const ref="KOSKU-"+Date.now().toString().slice(-6);
+ S.bookings.unshift({ref:ref,kos:B.k.id,nama:nama,dur:dur,mulai:mulai,pay:pay,total:total,status:0,tgl:Date.now()});
+ S.payments.unshift({ref:ref,desc:"Booking "+B.k.name+" ("+dur+" bln) + DP",amount:total,pay:pay,tgl:Date.now(),status:"Berhasil"});
+ S.pts+=50;
+ if(B.promo)S.usedPromo=true;
+ save();closeBooking();
+ toast("Booking "+ref+" berhasil. +50 Kosku Poin");
+ TAB="booking";
+ setTimeout(()=>{location.hash="#/akun";},900);
+}
+function closeBooking(){const d=$("#bkg");if(d)d.remove();B=null;}
+/* ================= CHAT ================= */
+function chatSeed(id){
+ if(S.chats[id])return S.chats[id];
+ const k=byId(id);
+ S.chats[id]=[
+  {me:false,t:GREET[0].replace("{o}",k.owner.name),ts:Date.now()-3600000},
+  {me:false,t:GREET[1],ts:Date.now()-3500000}
+ ];
+ save();
+ return S.chats[id];
+}
+function msgHtml(m){return '<div class="msg'+(m.me?' me':'')+'">'+esc(m.t)+'<small>'+new Date(m.ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+'</small></div>';}
+function scrollChat(){const b=$("#chatBody");if(b)b.scrollTop=b.scrollHeight;}
+function renderChat(id){
+ const k=byId(id);
+ if(!k){location.hash="#/cari";return;}
+ const msgs=chatSeed(id);
+ app.innerHTML='<div class="container page">'
+ +'<a href="#/kos/'+id+'" class="small" style="font-weight:600;color:var(--mut)">← Kembali ke detail kos</a>'
+ +'<div class="chat-wrap" style="margin-top:14px">'
+ +'<div class="card chat-box">'
+ +'<div class="chat-head"><div class="avatar lg">'+esc(k.owner.name.split(" ").pop()[0])+'</div><div><b>'+esc(k.owner.name)+'</b><br><span class="small mut">Pemilik '+esc(k.name)+' · biasanya balas '+esc(k.owner.resp)+'</span></div><span class="sp"></span>'+(k.verified?'<span class="badge b-ver">Terverifikasi</span>':'<span class="badge b-acc">Verifikasi</span>')+'</div>'
+ +'<div class="chat-body" id="chatBody">'+msgs.map(msgHtml).join("")+'</div>'
+ +'<div style="padding:0 14px 8px;display:flex;gap:6px;flex-wrap:wrap">'
+ +['Mau survey minggu ini',"Bisakah diskon?","Cek ketersediaan kamar"].map(q=>'<button class="chip" onclick="quickMsg('+id+',this.textContent)">'+q+'</button>').join("")
+ +'</div>'
+ +'<div class="chat-in"><input id="chatTxt" placeholder="Tulis pesan ke '+esc(k.owner.name)+'…" onkeydown="if(event.key===\'Enter\')sendMsg('+id+')"><button class="btn" onclick="sendMsg('+id+')">Kirim</button></div>'
+ +'</div>'
+ +'<div><div class="card side-card">'
+ +'<h3 style="font-size:15px">'+esc(k.name)+'</h3>'
+ +'<p class="kos-loc" style="margin:7px 0;font-size:12.5px">'+ICO.pin+esc(k.district)+', Ende · '+k.cap+'</p>'
+ +'<div class="kos-price"><b>'+rp(k.price)+'</b><i>/bulan</i></div>'
+ +'<button class="btn acc" style="width:100%;justify-content:center;margin-top:12px" onclick="openBooking('+id+')">Sewa sekarang</button>'
+ +'<button class="btn ghost sm" style="width:100%;justify-content:center;margin-top:8px" onclick="location.hash=\'#/kos/'+id+'\'">Lihat detail &amp; foto</button>'
+ +'</div>'
+ +'<div class="card side-card" style="margin-top:14px">'
+ +'<h3 style="font-size:14px;display:flex;align-items:center;gap:7px">'+ICO.shield+'Perlindungan percakapan</h3>'
+ +'<p class="small mut" style="margin-top:6px">Chat tersimpan di sistem Kosku sebagai bukti kesepakatan. Data pribadi dilindungi. Selesaikan pembayaran di dalam aplikasi agar tetap aman.</p>'
+ +'</div></div></div></div>';
+ scrollChat();
+}
+function sendMsg(id){
+ const i=$("#chatTxt");const t=(i.value||"").trim();if(!t)return;
+ const k=byId(id);
+ S.chats[id].push({me:true,t:t,ts:Date.now()});
+ setTimeout(function(){
+  S.chats[id].push({me:false,t:OWNER_REPLY[Math.floor(Math.random()*OWNER_REPLY.length)],ts:Date.now()});
+  save();
+  if(location.hash==="#/chat/"+id)renderChat(id);
+  toast(k.owner.name+" membalas pesanmu");
+ },700);
+ save();
+ i.value="";
+ renderChat(id);
+}
+function quickMsg(id,q){const i=$("#chatTxt");if(i)i.value=q;sendMsg(id);}
+/* ================= AKUN ================= */
+let TAB="booking";
+function renderAkun(){
+ app.innerHTML='<div class="container page">'
+ +'<h2 class="sec-t">Akun</h2><p class="sec-s">Booking, pembayaran, tiket bantuan, dan poin — semuanya di satu tempat.</p>'
+ +'<div class="tabs" style="margin-top:18px">'
+ +[['booking','Booking'],['fav','Favorit'],['pay','Pembayaran'],['duk','Bantuan'],['loy','Poin']].map(t=>'<button class="'+(TAB===t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join("")
+ +'</div>'
+ +'<div id="tabBox"></div>'
+ +'</div>';
+ drawTab();
+}
+function setTab(t){TAB=t;renderAkun();try{history.replaceState(null,"","#/akun/"+t);}catch(e){}}
+function drawTab(){
+ const box=$("#tabBox");if(!box)return;
+ if(TAB==="booking")box.innerHTML=tabBooking();
+ else if(TAB==="fav")box.innerHTML=tabFav();
+ else if(TAB==="pay")box.innerHTML=tabPay();
+ else if(TAB==="duk")box.innerHTML=tabDuk();
+ else box.innerHTML=tabLoy();
+}
+function statusStep(s){return ["Konfirmasi","Verifikasi","Check-in"][s];}
+function tabBooking(){
+ if(!S.bookings.length)return '<div class="card" style="padding:34px 24px;text-align:center;max-width:560px;margin:6px auto 0">'
+ +'<div style="width:46px;height:46px;border-radius:50%;background:var(--pri-l);color:var(--pri);display:grid;place-items:center;margin:0 auto 14px">'+ICO.search+'</div>'
+ +'<h3 style="font-size:17px">Belum ada booking</h3>'
+ +'<p class="small mut" style="margin:7px auto 0;max-width:380px;line-height:1.65">Setelah kamu booking kamar, status konfirmasi, bukti pembayaran, dan jadwal check-in akan muncul di sini.</p>'
+ +'<a class="btn acc" style="margin-top:16px" href="#/cari">Cari kos sekarang</a>'
+ +'<div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">'
+ +['Konfirmasi pesanan','Bukti pembayaran','Jadwal check-in'].map(t=>'<span class="trust-item" style="font-size:12px;font-weight:500;color:var(--mut)">'+ICO.check+t+'</span>').join('')
+ +'</div></div>';
+ return '<div class="grid g2">'+S.bookings.map(b=>{
+  const k=byId(b.kos);
+  return '<div class="card" style="padding:16px">'
+  +'<div class="row" style="gap:10px"><img src="'+pic(k)+'" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover"><div><b style="font-size:13.5px">'+esc(k.name)+'</b><br><span class="small mut">'+b.ref+'</span></div><span class="sp"></span><span class="badge '+(b.status>=2?'b-ver':'b-acc')+'">'+statusStep(b.status)+'</span></div>'
+  +'<div class="tl">'+[0,1,2].map(i=>'<div class="st'+(i<b.status?' done':(i===b.status?' now':''))+'">'+["Konfirmasi","Verifikasi","Check-in"][i]+'</div>').join("")+'</div>'
+  +'<p class="small mut" style="margin:4px 0 8px">'+esc(b.nama)+' · '+b.dur+' bulan · mulai '+b.mulai+' · '+b.pay+'</p>'
+  +'<div class="prow"><span>Total dibayar (sewa '+b.dur+' bln + DP)</span><b>'+rp(b.total)+'</b></div>'
+  +(b.status<2?'<button class="btn ghost sm" style="margin-top:12px;width:100%;justify-content:center" onclick="advanceBooking(\''+b.ref+'\')">Lanjutkan: '+(b.status===0?"verifikasi pembayaran":"check-in")+'</button>'
+  :'<p class="small" style="color:var(--ok);margin-top:12px;text-align:center">Selesai — kamar siap huni. Beri ulasan untuk dapat +20 poin.</p>')
+  +'</div>';
+ }).join("")+'</div>';
+}
+function advanceBooking(ref){
+ const b=S.bookings.find(x=>x.ref===ref);
+ if(!b)return;
+ b.status++;
+ if(b.status===1)toast("Pembayaran terverifikasi ("+b.ref+") — menunggu check-in");
+ if(b.status===2){toast("Check-in sukses. Selamat menempati kamar baru.");S.pts+=20;save();}
+ save();renderAkun();
+}
+function tabFav(){
+ const list=KOS.filter(k=>S.fav.includes(k.id));
+ if(!list.length)return '<div class="card" style="padding:34px 24px;text-align:center;max-width:560px;margin:6px auto 0">'
+ +'<div style="width:46px;height:46px;border-radius:50%;background:var(--pri-l);color:var(--pri);display:grid;place-items:center;margin:0 auto 14px">'+ICO.heart+'</div>'
+ +'<h3 style="font-size:17px">Belum ada kos favorit</h3>'
+ +'<p class="small mut" style="margin:7px auto 0;max-width:390px;line-height:1.65">Tekan ikon hati di kartu kos untuk menyimpannya. Daftar ini membantu kamu membandingkan pilihan sebelum menghubungi pemilik.</p>'
+ +'<a class="btn acc" style="margin-top:16px" href="#/cari">Jelajahi kos</a></div>';
+ return '<div class="row" style="justify-content:space-between;margin-bottom:14px"><p class="small mut">'+list.length+' kos disimpan. Harga dan ketersediaan mengikuti data terbaru.</p><a class="link-more" href="#/cari">Tambah kos '+ICO.arrow+'</a></div>'
+ +'<div class="grid g3">'+list.map(kosCard).join('')+'</div>';
+}
+function tabPay(){
+ if(!S.payments.length)return '<div class="card" style="padding:26px;max-width:520px"><h3 style="font-size:15.5px">Belum ada transaksi</h3><p class="small mut" style="margin-top:7px;line-height:1.65">Semua pembayaran booking (QRIS, virtual account, atau transfer) akan tercatat di sini lengkap dengan nomor referensi dan statusnya.</p><a class="btn ghost sm" style="margin-top:14px" href="#/cari">Lihat kos tersedia</a></div>';
+ return S.payments.map(p=>'<div class="card" style="padding:15px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><b style="font-size:13.5px">'+p.ref+'</b><br><span class="small mut">'+esc(p.desc)+' · '+p.pay+' · '+new Date(p.tgl).toLocaleDateString("id-ID")+'</span></div><div style="text-align:right"><b style="font-size:14px">'+rp(p.amount)+'</b><br><span class="badge b-ver">'+p.status+'</span></div></div>').join("");
+}
+function tabDuk(){
+ const list=S.tickets.length?S.tickets.map(t=>'<div class="card" style="padding:15px;margin-bottom:10px"><div class="row"><b style="font-size:13.5px">#'+t.id+'</b><span class="small mut">'+t.jenis+'</span><span class="sp"></span><span class="badge '+(t.status==="Selesai"?"b-ver":"b-acc")+'">'+t.status+'</span></div><p class="small" style="margin-top:7px">'+esc(t.teks)+'</p><p class="small mut" style="margin-top:5px;font-size:12px">Dibuat '+new Date(t.tgl).toLocaleDateString("id-ID")+' · respons ≤ 1 jam, resolusi ≤ 24 jam</p>'+(t.status!=="Selesai"?'<button class="btn ghost sm" style="margin-top:10px" onclick="closeTicket(\''+t.id+'\')">Tandai selesai (+10 poin)</button>':'')+'</div>').join(""):'<div class="card" style="padding:20px"><b style="font-size:13.5px">Belum ada tiket</b><p class="small mut" style="margin-top:6px;line-height:1.6">Kalau ada masalah dengan kamar, pembayaran, atau booking, buat tiket di samping. Semua tiket tercatat dan bisa dilacak.</p></div>';
+ return '<div class="grid g2" style="align-items:start"><div><h3 style="font-size:15.5px">Tiket saya</h3><div style="margin-top:12px">'+list+'</div>'
+ +'<div class="card" style="padding:16px;margin-top:14px;background:#faf7f2;box-shadow:none"><h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)">Standar layanan</h3>'
+ +'<div class="prow" style="font-size:12.5px"><span>Respons pertama</span><b>≤ 1 jam</b></div>'
+ +'<div class="prow" style="font-size:12.5px"><span>Resolusi masalah</span><b>≤ 24 jam</b></div>'
+ +'<div class="prow" style="font-size:12.5px;border-bottom:none"><span>Jam operasional</span><b>08.00–17.00 WITA</b></div></div></div>'
+ +'<div class="card" style="padding:18px"><h3 style="font-size:15px">Buat tiket</h3>'
+ +'<p class="small mut" style="margin:6px 0 12px">Tim support membalas dalam 1 jam pada jam kerja (08.00–17.00 WITA).</p>'
+ +'<div class="field"><label>Kategori</label><select id="tJenis"><option>Keluhan kamar / pemilik kos</option><option>Masalah pembayaran</option><option>Pembatalan / perpanjangan booking</option><option>Lainnya</option></select></div>'
+ +'<div class="field"><label>Deskripsi</label><textarea id="tTeks" rows="4" placeholder="Jelaskan masalahnya…"></textarea></div>'
+ +'<button class="btn" style="width:100%;justify-content:center;margin-top:12px" onclick="makeTicket()">Kirim tiket</button></div></div>';
+}
+function makeTicket(){
+ const t=$("#tTeks");const teks=(t.value||"").trim();
+ if(!teks){toast("Isi deskripsi dulu ya");return;}
+ const id=String(1000+Math.floor(Math.random()*9000));
+ S.tickets.unshift({id:id,jenis:$("#tJenis").value,teks:teks,status:"Diproses",tgl:Date.now()});
+ save();
+ toast("Tiket #"+id+" dibuat. Tim support membalas ≤ 1 jam.");
+ renderAkun();
+}
+function closeTicket(id){
+ const t=S.tickets.find(x=>x.id===id);
+ if(t&&t.status!=="Selesai"){t.status="Selesai";S.pts+=10;save();toast("Tiket #"+id+" ditutup. +10 poin.");}
+ renderAkun();
+}
+function tierOf(p){
+ if(p>=1200)return{name:"Platinum",min:1200,next:1200};
+ if(p>=600)return{name:"Gold",min:600,next:1200};
+ if(p>=200)return{name:"Silver",min:200,next:600};
+ return{name:"Bronze",min:0,next:200};
+}
+function tabLoy(){
+ const t=tierOf(S.pts);
+ const pct=t.next>t.min?Math.min(100,Math.round((S.pts-t.min)/(t.next-t.min)*100)):100;
+ const ref="ARILDAE-2026";
+ return '<div class="grid g2 loy-grid">'
+ +'<div class="card" style="padding:20px">'
+ +'<div class="row"><h3 style="font-size:16px">Kosku Poin</h3><span class="sp"></span><span class="badge b-acc" style="font-size:12px;padding:5px 10px">Level '+t.name+'</span></div>'
+ +'<p class="small mut" style="margin:12px 0 4px">Saldo kamu</p>'
+ +'<div style="font-size:28px;font-weight:800;letter-spacing:-.03em">'+S.pts+' <span style="font-size:13px;font-weight:500;color:var(--mut)">poin</span></div>'
+ +'<p class="small mut" style="margin:8px 0 0">'+(t.name==="Platinum"?"Level tertinggi sudah tercapai.":"Butuh <b style=\"color:var(--ink)\">"+(t.next-S.pts)+" poin</b> lagi untuk naik ke level berikutnya.")+'</p>'
+ +'<div class="tierbar"><div style="width:'+pct+'%"></div></div>'
+ +'<p class="small mut" style="margin-top:16px">Cara dapat poin: booking baru <b style="color:var(--ink)">+50</b>, ulasan terverifikasi <b style="color:var(--ink)">+20</b>, referral <b style="color:var(--ink)">+25</b>, tiket selesai <b style="color:var(--ink)">+10</b>. Poin bisa ditukar potongan sewa bulan berikutnya.</p>'
+ +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">'
+ +[['Bronze','0–199'],['Silver','200–599'],['Gold','600–1.199'],['Platinum','1.200+']].map(x=>'<span class="chip'+(t.name===x[0]?' on':'')+'">'+x[0]+' · '+x[1]+'</span>').join("")
+ +'</div></div>'
+ +'<div class="card" style="padding:20px">'
+ +'<h3 style="font-size:15.5px">Ajak teman</h3>'
+ +'<p class="small mut" style="margin:8px 0 12px">Teman yang memakai kode kamu dapat potongan <b style="color:var(--ink)">Rp50.000</b> untuk booking pertama. Kamu dapat <b style="color:var(--ink)">+25 poin</b>.</p>'
+ +'<div class="field"><label>Kode referral kamu</label><input id="refCode" value="'+ref+'" readonly></div>'
+ +'<button class="btn acc" style="width:100%;justify-content:center;margin-top:10px" onclick="copyRef()">Salin kode</button>'
+ +'<button class="btn ghost sm" style="width:100%;justify-content:center;margin-top:8px" onclick="simuRef()">Simulasi: teman daftar (+25 poin)</button>'
+ +'</div></div>';
+}
+function copyRef(){
+ const c=$("#refCode");if(!c)return;
+ c.focus();c.select();
+ try{document.execCommand("copy");}catch(e){}
+ toast("Kode referral disalin.");
+}
+function simuRef(){
+ S.pts+=25;save();
+ toast("Teman berhasil daftar dengan kode ARILDAE-2026. +25 poin.");
+ renderAkun();
+}
+/* ================= PEMILIK ================= */
+function rpShort(n){return n>=1000000?(n/1000000).toFixed(2).replace(".",",")+" jt":Math.round(n/1000)+" rb";}
+function renderPemilik(){
+ const rev=KOS.map(k=>({k:k,rev:k.price*3}));
+ const max=rev.reduce((m,r)=>Math.max(m,r.rev),0);
+ const penuh=Object.keys(S.sold).filter(id=>S.sold[id]).length;
+ app.innerHTML='<div class="container page">'
+ +'<h2 class="sec-t">Portal pemilik</h2><p class="sec-s">Kelola ketersediaan kamar, pantau pemasukan, dan atur visibilitas listing. Listing gratis — komisi hanya diambil dari transaksi sewa yang berhasil.</p>'
+ +'<div class="grid g2 chart-grid" style="align-items:start;margin-top:24px">'
+ +'<div class="card" style="padding:18px"><div class="row"><h3 style="font-size:15px">Ketersediaan kamar</h3><span class="sp"></span><span class="small mut">'+penuh+' dari 8 penuh</span></div>'
+ +KOS.map(k=>'<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><img src="'+pic(k)+'" alt="" style="width:38px;height:38px;border-radius:7px;object-fit:cover"><div><b style="font-size:13px">'+esc(k.name)+'</b><br><span class="small mut" style="font-size:12px">'+k.district+' · '+k.cap+'</span></div><span class="sp"></span><button class="chip'+(S.sold[k.id]?'':' on')+'" onclick="toggleSold('+k.id+')">'+(S.sold[k.id]?"Penuh":"Kosong")+'</button></div>').join("")
+ +'<p class="small mut" style="margin-top:10px;font-size:12px">Perubahan status langsung tersinkron ke semua listing.</p></div>'
+ +'<div><div class="card" style="padding:18px"><div class="row"><h3 style="font-size:15px">Estimasi pemasukan</h3><span class="sp"></span><span class="small mut">3 bulan</span></div>'
+ +'<div class="bar-chart" style="margin-top:16px">'+rev.map(r=>'<div class="b"><i style="height:'+Math.max(8,Math.round(r.rev/max*100))+'%"></i><span>'+esc(r.k.name.split(" ").slice(-1)[0])+'</span><span>'+rpShort(r.rev)+'</span></div>').join("")+'</div>'
+ +'<p class="small mut" style="margin-top:12px;font-size:12px">Kosku memotong komisi 7% dari transaksi sewa yang sukses. Sisanya diteruskan otomatis setelah check-in.</p></div>'
+ +'<div class="card" style="padding:18px;margin-top:14px"><h3 style="font-size:15px">Naikkan visibilitas</h3>'
+ +'<div class="prow" style="margin-top:8px"><span>Iklan listing prioritas (top hasil + badge)</span><b>Rp75.000/bln</b></div>'
+ +'<div class="prow"><span>Paket VIP (tampil di beranda + dukungan khusus)</span><b>Rp150.000/bln</b></div>'
+ +'<p class="small mut" style="margin:8px 0 12px;font-size:12px">Pendapatan platform berasal dari komisi transaksi, iklan prioritas, dan paket VIP.</p>'
+ +'<button class="btn acc" style="width:100%;justify-content:center" onclick="toast(\'Iklan prioritas diaktifkan (simulasi). Listing tampil di urutan pertama.\')">Aktifkan iklan prioritas</button></div></div>'
+ +'<div class="card" style="padding:18px;margin-top:16px;grid-column:1/-1"><h3 style="font-size:15px">Target 3 bulan pertama</h3>'
+ +'<p class="small mut" style="margin:6px 0 14px;font-size:12.5px">Indikator digital marketing dan CRM yang dipantau tim Kosku.</p>'
+ +'<div class="kpi-grid">'
+ +[['1.000','pengguna baru'],['≤ Rp25.000','CPA'],['500','MAU'],['≥ 60%','retensi'],['≤ 10%','churn'],['≥ 7,0','NPS'],['≥ 30%','repeat booking'],['≤ 1 jam','respons support']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")
+ +'</div></div>'
+ +'</div></div>';
+}
+function toggleSold(id){
+ S.sold[id]=!S.sold[id];
+ save();
+ toast("Status "+byId(id).name+" diubah menjadi "+(S.sold[id]?"penuh":"kosong")+".");
+ renderPemilik();
+}
+/* ================= INIT ================= */
+route();
+</script>
+</body>
+</html>

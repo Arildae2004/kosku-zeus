@@ -1,0 +1,41 @@
+services:
+  # --- Kosku: website statis (selalu online, gratis) ---
+  - type: web
+    name: kosku
+    runtime: static
+    plan: free
+    rootDir: kosku
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+
+  # --- Zeus Water: Node.js + SQLite (gratis, tidur setelah 15 menit idle) ---
+  - type: web
+    name: zeus-water
+    runtime: node
+    plan: free
+    rootDir: zeus-water
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      # SQLite disimpan di /tmp (ephemeral). Data reset saat redeploy/restart.
+      - key: ZEUSWATER_DB
+        value: /tmp/zeuswater.db
+      # Kosongkan = mode demo (pembayaran simulasi). Isi kalau mau gateway asli.
+      - key: SUIPAY_API_KEY
+        sync: false
+      - key: SUIPAY_WEBHOOK_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

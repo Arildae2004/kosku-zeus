@@ -1,0 +1,8 @@
+{
+  "apiKey": "sui-api-key_TEMPEL_API_KEY_DI_SINI",
+  "webhookSecret": "sui-webhook-key_TEMPEL_WEBHOOK_SECRET_DI_SINI",
+  "baseUrl": "https://api.suipay.space/api/merchant",
+  "publicBaseUrl": "",
+  "port": 8080,
+  "host": "127.0.0.1"
+}
